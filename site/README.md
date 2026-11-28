@@ -1,7 +1,7 @@
 # The Barley site
 
 The public page for Barley, served as it is from this folder (no build on the host).
-Production: https://oats.alexgaoth.com (Vercel project `oats-mac`, root directory `site`).
+Production: https://barley.alexgaoth.com (Vercel project `oats-mac`, root directory `site`). The old address, oats.alexgaoth.com, redirects there with a 308.
 
 | Path | What it is |
 |---|---|

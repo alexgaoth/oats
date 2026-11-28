@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://oats-mac.vercel.app">
+  <a href="https://barley.alexgaoth.com">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="docs/media/banner-dark.png">
       <img src="docs/media/banner-light.png" width="800" alt="Barley. The conversation, mapped as it happens.">
@@ -23,7 +23,7 @@
 
 <p align="center">
   <sub>Version 0.2.0 for Apple Silicon, macOS 12 or later. Also as an <a href="https://github.com/alexgaoth/oats/releases/latest/download/Barley-x64.dmg">Intel build</a>, not yet tested on an Intel Mac.</sub><br>
-  <sub><a href="https://oats-mac.vercel.app">Website</a> · <a href="https://github.com/alexgaoth/oats/releases/latest">Release notes</a></sub>
+  <sub><a href="https://barley.alexgaoth.com">Website</a> · <a href="https://github.com/alexgaoth/oats/releases/latest">Release notes</a></sub>
 </p>
 
 <p align="center">

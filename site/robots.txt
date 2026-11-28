@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://oats.alexgaoth.com/sitemap.xml
+Sitemap: https://barley.alexgaoth.com/sitemap.xml
