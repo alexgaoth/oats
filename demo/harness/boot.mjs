@@ -412,6 +412,94 @@ window.oatsDemo = {
       .map((note) => ({ id: note.id, sampleId: note.demo_sample, title: note.title })),
 };
 
+// "Who said this?" (Alex, 2026-11-29). `voices=unnamed`: every conversation's
+// voices without names, as a room conversation is before anyone names them.
+// `voiceQuestions=pair|guess|new|mix`: the voices main offers to ask about
+// (getRoomVoiceQuestions), each with the people it is like, from the names the
+// sample gave them: two people close together (the sample's name and Sam, a
+// person not in it), Barley's guess, or a voice Barley has not met; `mix` is
+// one of each, the voices that talked most first. The app's voiceQuestions.mjs
+// builds the cards from them. `window.__oatsVoiceTruth(quote)` is the sample's
+// own name for the voice of a quoted line, for a scripted answer (capture.mjs).
+{
+  const unnamed = params.get("voices") === "unnamed";
+  const ask = params.get("voiceQuestions");
+  const offered = new Map();
+  const truth = [];
+  for (const note of unnamed || ask ? main.db.notes : []) {
+    let turns;
+    try {
+      turns = JSON.parse(note.transcript || "[]");
+    } catch {
+      continue;
+    }
+    if (ask) {
+      const names = new Map();
+      const talk = new Map();
+      for (const turn of turns) {
+        if (!turn.speaker) continue;
+        if (turn.speakerName && !names.has(turn.speaker)) names.set(turn.speaker, turn.speakerName);
+        if (turn.speakerName)
+          truth.push({ text: String(turn.text ?? "").trim(), name: turn.speakerName });
+        const ms = turn.endMs - turn.startMs;
+        if (ms > 0) talk.set(turn.speaker, (talk.get(turn.speaker) ?? 0) + ms);
+      }
+      const ids = new Map([["Sam", 1]]);
+      const idOf = (name) => ids.get(name) ?? ids.set(name, ids.size + 1).get(name);
+      const speakers = [...talk.keys()].sort((a, b) => talk.get(b) - talk.get(a));
+      offered.set(note.id, {
+        voices: speakers.map((speaker, i) => {
+          const kind = ask === "mix" ? (["pair", "guess"][i] ?? "new") : ask;
+          const name = names.get(speaker);
+          const candidates =
+            !name || kind === "new"
+              ? []
+              : kind === "pair"
+                ? [
+                    { id: idOf(name), name, similarity: 0.68 },
+                    { id: idOf("Sam"), name: "Sam", similarity: 0.64 },
+                  ]
+                : [{ id: idOf(name), name, similarity: 0.7 }];
+          return { speaker, candidates };
+        }),
+        names: [...new Set([...names.values(), "Sam"])],
+      });
+    }
+    if (unnamed) {
+      note.transcript = JSON.stringify(
+        turns.map((turn) =>
+          turn.speaker
+            ? {
+                ...turn,
+                speakerName: undefined,
+                speakerIsPlaceholder: true,
+                speakerStatus: "provisional",
+                speakerLocked: false,
+              }
+            : turn
+        )
+      );
+    }
+  }
+  const askedVoices = new Set();
+  Object.assign(main.api, {
+    getRoomVoiceQuestions: async (noteId) => {
+      const payload = offered.get(noteId);
+      if (!payload) return { voices: [], asked: 0, names: [] };
+      const open = payload.voices.filter((voice) => !askedVoices.has(`${noteId}:${voice.speaker}`));
+      return { voices: open, asked: payload.voices.length - open.length, names: payload.names };
+    },
+    markRoomVoiceAsked: async (noteId, speaker) => {
+      askedVoices.add(`${noteId}:${speaker}`);
+      return { success: true };
+    },
+  });
+  window.__oatsVoiceTruth = (quote) => {
+    const said = String(quote ?? "").replace(/…$/u, "");
+    return truth.find((turn) => turn.text.startsWith(said))?.name ?? null;
+  };
+}
+
 await import("/main.jsx");
 
 if (live) {

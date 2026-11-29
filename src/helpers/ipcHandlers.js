@@ -8339,6 +8339,41 @@ class IPCHandlers {
       return { success: true, kept: this.databaseManager.nameRoomVoice(noteId, speakerId, name) };
     });
 
+    // "Who said this?" (voiceQuestions.mjs): the voices of a room conversation
+    // that may be asked about, each with the people Barley knows that are ASK
+    // alike or more (at most three, the most alike first); how many of its
+    // voices were asked about already; and the names Barley knows, for the
+    // name field. A conversation is never compared with its own voices.
+    ipcMain.handle("room-voice-questions", async (_event, noteId) => {
+      const none = { voices: [], asked: 0, names: [] };
+      try {
+        const model = roomVoiceEmbeddings.MODEL_FILE;
+        const voices = this.databaseManager.getRoomVoicesToAsk(noteId, model);
+        if (!Object.keys(voices).length) return none;
+        const people = this.databaseManager.getKnownRoomPeople(model, 20, noteId);
+        const { rankPeople, KNOWN_VOICES } = await import("./knownVoices.mjs");
+        return {
+          voices: Object.entries(voices).map(([speaker, voice]) => ({
+            speaker,
+            candidates: rankPeople(voice, people)
+              .filter((candidate) => candidate.similarity >= KNOWN_VOICES.ASK)
+              .slice(0, 3),
+          })),
+          asked: this.databaseManager.countAskedRoomVoices(noteId),
+          names: people.map((person) => person.name),
+        };
+      } catch (error) {
+        debugLogger.warn("Voice questions not read", { error: error.message });
+        return none;
+      }
+    });
+
+    // The reader answered or skipped the question about a voice: it is not
+    // asked about again.
+    ipcMain.handle("room-voice-asked", async (_event, noteId, speakerId) => {
+      return { success: this.databaseManager.markRoomVoiceAsked(noteId, speakerId) };
+    });
+
     ipcMain.handle("remove-speaker-mapping", async (_event, noteId, speakerId) => {
       this.databaseManager.removeSpeakerMapping(noteId, speakerId);
       return { success: true };

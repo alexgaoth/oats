@@ -2689,6 +2689,20 @@
       "replaceEllipsis": "替換…",
       "replaceTitle": "替換 {{name}}",
       "replaceDescription": "貼上新金鑰。它會保留這個金鑰的名稱和使用它的功能。"
+    },
+    "voiceQuestions": {
+      "title": "這句話是誰說的？",
+      "guess": "是{{name}}嗎？",
+      "progress": "{{index}} / {{count}}",
+      "no": "不是",
+      "yes": "是",
+      "someoneElse": "其他人",
+      "skip": "略過",
+      "namePlaceholder": "名字",
+      "save": "儲存",
+      "close": "暫時不要",
+      "done_one": "下次 Barley 會認出這個聲音。",
+      "done_other": "下次 Barley 會認出這 {{count}} 個聲音。"
     }
   },
   "questionCard": {

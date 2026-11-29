@@ -172,6 +172,16 @@ In a room on the on-device route (`ipcHandlers.js`, `startInRoomSegmenting`):
   times, a group was 0.85 to 0.98 alike to the same person's voice from
   another meeting and at most 0.62 to anyone else's. Only a reader's names
   teach, and a deleted conversation's voices stop counting.
+- **Who said this?** (2026-11-29). In a finished room conversation Barley
+  asks about the voices nobody has named, one line a voice, answered with an
+  arrow key, a two-finger swipe or a press (`voiceQuestions.mjs`,
+  `VoiceQuestions.tsx`). It asks about at most three voices, the ones that
+  talked most, each with 5% of the talk or more. A voice 0.6 to 0.75 alike to
+  someone Barley knows is offered as a guess ("Is this Maya?"); two people
+  less than 0.2 apart are offered side by side; a voice nobody is like gets a
+  name field. An answer names the voice and teaches it; a skip is kept, so a
+  voice is asked about once. One answer a voice is enough (see "Knowing
+  people again").
 - **No audio of the room is written.** Today's pass needed the whole
   conversation as a WAV in the temporary folder (115 MB an hour) and read it
   again after Stop: 66 to 119 s on two threads for 16 to 30 minutes of
