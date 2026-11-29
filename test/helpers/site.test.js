@@ -123,11 +123,14 @@ test("the page loads nothing from other sites", () => {
 // engines and link previews read these, so they must all name one address.
 test("the page, the sitemap and robots.txt name barley.alexgaoth.com", () => {
   const site = "https://barley.alexgaoth.com/";
-  assert.match(HTML, new RegExp(`<link rel="canonical" href="${site}" />`));
-  assert.match(HTML, new RegExp(`<meta property="og:url" content="${site}" />`));
-  assert.match(HTML, new RegExp(`<meta property="og:image" content="${site}assets/og\\.png" />`));
-  assert.match(fs.readFileSync(path.join(SITE, "sitemap.xml"), "utf8"), new RegExp(`<loc>${site}</loc>`));
-  assert.match(fs.readFileSync(path.join(SITE, "robots.txt"), "utf8"), new RegExp(`Sitemap: ${site}sitemap\\.xml`));
+  // Exact text, not a pattern built from the address: a "." in a pattern
+  // would let a look-alike host pass.
+  const has = (text, wanted) => assert.ok(text.includes(wanted), `missing: ${wanted}`);
+  has(HTML, `<link rel="canonical" href="${site}" />`);
+  has(HTML, `<meta property="og:url" content="${site}" />`);
+  has(HTML, `<meta property="og:image" content="${site}assets/og.png" />`);
+  has(fs.readFileSync(path.join(SITE, "sitemap.xml"), "utf8"), `<loc>${site}</loc>`);
+  has(fs.readFileSync(path.join(SITE, "robots.txt"), "utf8"), `Sitemap: ${site}sitemap.xml`);
   for (const file of ["index.html", "404.html", "sitemap.xml", "robots.txt"]) {
     assert.doesNotMatch(fs.readFileSync(path.join(SITE, file), "utf8"), /oats\.alexgaoth\.com|oats-mac\.vercel\.app/, file);
   }
