@@ -1531,6 +1531,23 @@
         "keyCreatedTitle": "API-Schlüssel erstellt",
         "keyCreatedDescription": "Kopieren Sie diesen Schlüssel jetzt — Sie können ihn nicht erneut sehen."
       }
+    },
+    "people": {
+      "title": "Personen, die Barley kennt",
+      "description": "Barley lernt eine Stimme, wenn Sie sie in einem Gespräch im Raum benennen. Pro Gespräch speichert Barley etwa 200 Zahlen, nie Audio, und nur auf diesem Mac.",
+      "heard_one": "{{count}} Gespräch · zuletzt gehört {{date}}",
+      "heard_other": "{{count}} Gespräche · zuletzt gehört {{date}}",
+      "forget": "Vergessen",
+      "forgetLabel": "{{name}} vergessen",
+      "forgetTitle": "{{name}} vergessen?",
+      "forgetDescription": "Barley löscht die Stimmen, die es für {{name}} gelernt hat, und erkennt diese Person in neuen Gesprächen nicht mehr. Das lässt sich nicht rückgängig machen. Die Gespräche behalten die Namen, die sie zeigen.",
+      "forgetAll": "Alle vergessen",
+      "forgetAllTitle": "Alle vergessen?",
+      "forgetAllDescription_one": "Barley löscht die Stimmen der {{count}} Person, die es kennt, und erkennt sie in neuen Gesprächen nicht mehr. Das lässt sich nicht rückgängig machen. Die Gespräche behalten die Namen, die sie zeigen.",
+      "forgetAllDescription_other": "Barley löscht die Stimmen der {{count}} Personen, die es kennt, und erkennt sie in neuen Gesprächen nicht mehr. Das lässt sich nicht rückgängig machen. Die Gespräche behalten die Namen, die sie zeigen.",
+      "empty": "Noch niemand. Benennen Sie eine Stimme in einem Gespräch im Raum, oder beantworten Sie danach „Wer hat das gesagt?“.",
+      "listFailed": "Barley konnte die Personen, die es kennt, nicht lesen. Verlassen Sie diese Seite und öffnen Sie sie erneut.",
+      "forgetFailed": "Barley konnte diese Stimmen nicht vergessen. Versuchen Sie es erneut."
     }
   },
   "models": {
@@ -2357,6 +2374,10 @@
         "recording": {
           "title": "Aufnahme",
           "description": "Mikrofon, Sprache und Fragekarten während eines Gesprächs."
+        },
+        "people": {
+          "title": "Personen",
+          "description": "Wen Barley an der Stimme erkennt, und wie Barley Stimmen wieder vergisst."
         },
         "dictation": {
           "title": "Diktat",

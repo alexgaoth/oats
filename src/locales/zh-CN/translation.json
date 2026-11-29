@@ -1526,6 +1526,23 @@
         "keyCreatedTitle": "Clave API creada",
         "keyCreatedDescription": "Copia esta clave ahora — no podrás verla de nuevo."
       }
+    },
+    "people": {
+      "title": "Barley 认识的人",
+      "description": "当你在房间对话中为某个声音命名时，Barley 会记住这个声音。每次对话只保存约 200 个数字，从不保存音频，并且只保存在这台 Mac 上。",
+      "heard_one": "{{count}} 次对话 · 最近一次 {{date}}",
+      "heard_other": "{{count}} 次对话 · 最近一次 {{date}}",
+      "forget": "忘记",
+      "forgetLabel": "忘记 {{name}}",
+      "forgetTitle": "忘记 {{name}}？",
+      "forgetDescription": "Barley 会删除它为 {{name}} 学到的声音，在新的对话中不再认出这个人。此操作无法撤销。对话中显示的名字会保留。",
+      "forgetAll": "忘记所有人",
+      "forgetAllTitle": "忘记所有人？",
+      "forgetAllDescription_one": "Barley 会删除它为 {{count}} 个人学到的声音，在新的对话中不再认出他们。此操作无法撤销。对话中显示的名字会保留。",
+      "forgetAllDescription_other": "Barley 会删除它为全部 {{count}} 个人学到的声音，在新的对话中不再认出他们。此操作无法撤销。对话中显示的名字会保留。",
+      "empty": "还没有人。在房间对话中为一个声音命名，或在对话结束后回答“这句话是谁说的？”。",
+      "listFailed": "Barley 无法读取它认识的人。请离开此页面后重新打开。",
+      "forgetFailed": "Barley 无法忘记这些声音。请重试。"
     }
   },
   "models": {
@@ -2352,6 +2369,10 @@
         "recording": {
           "title": "录音",
           "description": "对话时的麦克风、语言和问题卡片。"
+        },
+        "people": {
+          "title": "人物",
+          "description": "Barley 能凭声音认出的人，以及如何让它忘记。"
         },
         "dictation": {
           "title": "听写",

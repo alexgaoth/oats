@@ -119,7 +119,7 @@ function noteRow(id, fields) {
 /**
  * @param {{ fixtures: object[], example?: object, now?: number, badges?: boolean, agent?: boolean,
  *   openai?: boolean, anthropic?: boolean, namedKeys?: Array<{ provider: string, name: string }>,
- *   missingModels?: string[] }} options The
+ *   missingModels?: string[], people?: string[] }} options The
  *   sample fixtures to hold, placed relative to `now` exactly as
  *   `insertSampleConversations` places them, and the one the app ships as its
  *   in-app example (`insertExampleConversation`).
@@ -135,8 +135,22 @@ export function createFakeMain({
   namedKeys = [],
   missingModels = [],
   onDevice = null,
+  // The people a reader named in room conversations (Settings › People), by
+  // the names the fixtures' turns carry; `people=none` in boot.mjs gives [].
+  people = ["Maya", "Priya", "Dana"],
 }) {
   const notes = [];
+  const roomPeople = people.map((name, index) => ({ id: index + 1, name }));
+  const speakersOf = (note) => {
+    try {
+      const turns = Array.isArray(note.transcript)
+        ? note.transcript
+        : JSON.parse(note.transcript || "[]");
+      return new Set(turns.map((turn) => turn?.speakerName).filter(Boolean));
+    } catch {
+      return new Set();
+    }
+  };
   // Local models not on disk yet (`download=` in boot.mjs): `modelCheck` says
   // false for them until their download reaches its end (`downloadModel`).
   const missing = new Set(missingModels);
@@ -741,6 +755,33 @@ export function createFakeMain({
       success: true,
       vectors: (Array.isArray(texts) ? texts : []).map(demoTopicVector),
     }),
+
+    // --- Settings › People (database.js listRoomPeople): each named person with
+    // the live conversations they speak in here and the newest, newest first;
+    // a person with none is not listed, as there.
+    listRoomPeople: async () => ({
+      success: true,
+      people: roomPeople
+        .map((person) => {
+          const heard = notes
+            .filter((note) => !note.deleted_at && speakersOf(note).has(person.name))
+            .map((note) => note.created_at)
+            .sort();
+          return { ...person, conversations: heard.length, lastHeardAt: heard.at(-1) ?? "" };
+        })
+        .filter((person) => person.conversations > 0)
+        .sort((a, b) => b.lastHeardAt.localeCompare(a.lastHeardAt) || a.name.localeCompare(b.name)),
+    }),
+    forgetRoomPerson: async (personId) => {
+      const index = roomPeople.findIndex((person) => person.id === Number(personId));
+      if (index !== -1) roomPeople.splice(index, 1);
+      return { success: true, forgotten: index !== -1 };
+    },
+    forgetAllRoomPeople: async () => {
+      const forgotten = roomPeople.length;
+      roomPeople.length = 0;
+      return { success: true, forgotten };
+    },
 
     // --- Recording, which the replay drives.
     requestToggleConversation: async () => emit("onToggleConversation"),

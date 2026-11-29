@@ -1531,6 +1531,23 @@
         "keyCreatedTitle": "Clé API créée",
         "keyCreatedDescription": "Copiez cette clé maintenant — vous ne pourrez plus la voir."
       }
+    },
+    "people": {
+      "title": "Persone che Barley conosce",
+      "description": "Barley impara una voce quando le dai un nome in una conversazione nella stanza. Conserva circa 200 numeri per conversazione, mai l’audio, e solo su questo Mac.",
+      "heard_one": "{{count}} conversazione · ultima volta {{date}}",
+      "heard_other": "{{count}} conversazioni · ultima volta {{date}}",
+      "forget": "Dimentica",
+      "forgetLabel": "Dimentica {{name}}",
+      "forgetTitle": "Dimenticare {{name}}?",
+      "forgetDescription": "Barley elimina le voci che ha imparato per {{name}} e non riconoscerà questa persona nelle nuove conversazioni. L’operazione non si può annullare. Le conversazioni mantengono i nomi che mostrano.",
+      "forgetAll": "Dimentica tutti",
+      "forgetAllTitle": "Dimenticare tutti?",
+      "forgetAllDescription_one": "Barley elimina le voci che ha imparato per {{count}} persona e non la riconoscerà nelle nuove conversazioni. L’operazione non si può annullare. Le conversazioni mantengono i nomi che mostrano.",
+      "forgetAllDescription_other": "Barley elimina le voci che ha imparato per tutte le {{count}} persone e non le riconoscerà nelle nuove conversazioni. L’operazione non si può annullare. Le conversazioni mantengono i nomi che mostrano.",
+      "empty": "Ancora nessuno. Dai un nome a una voce in una conversazione nella stanza, oppure rispondi a «Chi l’ha detto?» dopo una conversazione.",
+      "listFailed": "Barley non è riuscito a leggere le persone che conosce. Esci da questa pagina e riaprila.",
+      "forgetFailed": "Barley non è riuscito a dimenticare queste voci. Riprova."
     }
   },
   "models": {
@@ -2357,6 +2374,10 @@
         "recording": {
           "title": "Registrazione",
           "description": "Il microfono, la lingua e le schede delle domande durante una conversazione."
+        },
+        "people": {
+          "title": "Persone",
+          "description": "Chi Barley riconosce dalla voce, e come fargli dimenticare le voci."
         },
         "dictation": {
           "title": "Dettatura",

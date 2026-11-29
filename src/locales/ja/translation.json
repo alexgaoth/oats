@@ -1531,6 +1531,23 @@
         "keyCreatedTitle": "Clave API creada",
         "keyCreatedDescription": "Copia esta clave ahora — no podrás verla de nuevo."
       }
+    },
+    "people": {
+      "title": "Barley が知っている人",
+      "description": "部屋での会話で声に名前を付けると、Barley はその声を覚えます。保存するのは会話ごとに約 200 個の数値だけで、音声は保存せず、この Mac の中だけに保持します。",
+      "heard_one": "会話 {{count}} 件 · 最終 {{date}}",
+      "heard_other": "会話 {{count}} 件 · 最終 {{date}}",
+      "forget": "忘れる",
+      "forgetLabel": "{{name}} を忘れる",
+      "forgetTitle": "{{name}} を忘れますか？",
+      "forgetDescription": "Barley は {{name}} について覚えた声を削除し、新しい会話でこの人を認識しなくなります。元に戻すことはできません。会話に表示されている名前はそのまま残ります。",
+      "forgetAll": "全員を忘れる",
+      "forgetAllTitle": "全員を忘れますか？",
+      "forgetAllDescription_one": "Barley は {{count}} 人について覚えた声を削除し、新しい会話で認識しなくなります。元に戻すことはできません。会話に表示されている名前はそのまま残ります。",
+      "forgetAllDescription_other": "Barley は {{count}} 人全員について覚えた声を削除し、新しい会話で認識しなくなります。元に戻すことはできません。会話に表示されている名前はそのまま残ります。",
+      "empty": "まだ誰もいません。部屋での会話で声に名前を付けるか、会話のあとで「誰が言いましたか？」に答えてください。",
+      "listFailed": "Barley が知っている人を読み込めませんでした。このページを閉じて、もう一度開いてください。",
+      "forgetFailed": "Barley はこの声を忘れられませんでした。もう一度お試しください。"
     }
   },
   "models": {
@@ -2357,6 +2374,10 @@
         "recording": {
           "title": "録音",
           "description": "会話中のマイク、言語、質問カード。"
+        },
+        "people": {
+          "title": "人物",
+          "description": "Barley が声で見分けられる人と、その声を忘れさせる方法。"
         },
         "dictation": {
           "title": "音声入力",

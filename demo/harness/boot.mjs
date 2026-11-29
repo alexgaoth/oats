@@ -97,6 +97,9 @@ const main = createFakeMain({
       name: entry.slice(entry.indexOf(":") + 1),
     })),
   missingModels: downloadAt === null ? [] : [writingModel],
+  // Settings › People: Maya, Priya and Dana by default, each last heard on a
+  // different day; `people=none` for nobody.
+  ...(params.get("people") === "none" ? { people: [] } : {}),
   // What main measured, for the sidebar foot (`footer=small.en`): that speech
   // model loaded on Metal, and nothing sent since launch. The site's
   // sidebar-foot.webp is this shot.

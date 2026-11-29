@@ -1531,6 +1531,23 @@
         "keyCreatedTitle": "Clave API creada",
         "keyCreatedDescription": "Copia esta clave ahora — no podrás verla de nuevo."
       }
+    },
+    "people": {
+      "title": "Personas que Barley conoce",
+      "description": "Barley aprende una voz cuando le pones nombre en una conversación en la sala. Guarda unos 200 números por conversación, nunca audio, y solo en este Mac.",
+      "heard_one": "{{count}} conversación · última vez {{date}}",
+      "heard_other": "{{count}} conversaciones · última vez {{date}}",
+      "forget": "Olvidar",
+      "forgetLabel": "Olvidar a {{name}}",
+      "forgetTitle": "¿Olvidar a {{name}}?",
+      "forgetDescription": "Barley elimina las voces que aprendió de {{name}} y no reconocerá a esta persona en conversaciones nuevas. No se puede deshacer. Las conversaciones conservan los nombres que muestran.",
+      "forgetAll": "Olvidar a todos",
+      "forgetAllTitle": "¿Olvidar a todos?",
+      "forgetAllDescription_one": "Barley elimina las voces que aprendió de {{count}} persona y no la reconocerá en conversaciones nuevas. No se puede deshacer. Las conversaciones conservan los nombres que muestran.",
+      "forgetAllDescription_other": "Barley elimina las voces que aprendió de las {{count}} personas y no las reconocerá en conversaciones nuevas. No se puede deshacer. Las conversaciones conservan los nombres que muestran.",
+      "empty": "Todavía nadie. Ponle nombre a una voz en una conversación en la sala, o responde «¿Quién dijo esto?» después de una.",
+      "listFailed": "Barley no pudo leer las personas que conoce. Sal de esta página y vuelve a abrirla.",
+      "forgetFailed": "Barley no pudo olvidar esas voces. Inténtalo de nuevo."
     }
   },
   "models": {
@@ -2357,6 +2374,10 @@
         "recording": {
           "title": "Grabación",
           "description": "El micrófono, el idioma y las tarjetas de preguntas durante una conversación."
+        },
+        "people": {
+          "title": "Personas",
+          "description": "A quién reconoce Barley por la voz, y cómo hacer que lo olvide."
         },
         "dictation": {
           "title": "Dictado",
