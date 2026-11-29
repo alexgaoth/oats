@@ -2694,6 +2694,20 @@
       "replaceEllipsis": "Replace…",
       "replaceTitle": "Replace {{name}}",
       "replaceDescription": "Paste the new key. It keeps this key’s name and the features that use it."
+    },
+    "voiceQuestions": {
+      "title": "Who said this?",
+      "guess": "Is this {{name}}?",
+      "progress": "{{index}} of {{count}}",
+      "no": "No",
+      "yes": "Yes",
+      "someoneElse": "Someone else",
+      "skip": "Skip",
+      "namePlaceholder": "Their name",
+      "save": "Save",
+      "close": "Not now",
+      "done_one": "Barley will know this voice next time.",
+      "done_other": "Barley will know these {{count}} voices next time."
     }
   },
   "questionCard": {

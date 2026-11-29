@@ -114,6 +114,38 @@ const SHOTS = [
     query: "demo=live&from=1452&end=hold&view=words",
     script: "await demo.untilSeconds(1457)",
   },
+  // The voice questions' prototype (Alex, 2026-11-29): "Who said this?" over a
+  // conversation whose voices nobody has named (boot.mjs, `voices=unnamed`).
+  {
+    name: "voice-questions-pair",
+    query: "voices=unnamed&voiceQuestions=pair",
+    script: "await oatsDemo.open(); await demo.wait(900)",
+  },
+  {
+    name: "voice-questions-guess",
+    query: "voices=unnamed&voiceQuestions=guess",
+    script: "await oatsDemo.open(); await demo.wait(900)",
+  },
+  {
+    name: "voice-questions-new",
+    query: "voices=unnamed&voiceQuestions=new",
+    script: "await oatsDemo.open(); await demo.wait(900)",
+  },
+  // All three answered: the two names, Barley's guess, and a name typed in.
+  {
+    name: "voice-questions-after",
+    query: "voices=unnamed&voiceQuestions=mix",
+    script:
+      "await oatsDemo.open(); await demo.wait(900);" +
+      " window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' })); await demo.wait(500);" +
+      " window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' })); await demo.wait(500);" +
+      " const input = document.querySelector('input[aria-label=\"Their name\"]');" +
+      " const set = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value').set;" +
+      " const quote = document.querySelector('blockquote p').textContent;" +
+      " const asked = Object.values(window.__oatsVoiceQuestions).flat().find((q) => q.text === quote);" +
+      " set.call(input, asked.truth); input.dispatchEvent(new Event('input', { bubbles: true })); await demo.wait(200);" +
+      " input.form.requestSubmit(); await demo.wait(1200)",
+  },
   { name: "reading-summary", query: "", script: "await oatsDemo.open()" },
   {
     name: "reading-outcomes",

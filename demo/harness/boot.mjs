@@ -412,6 +412,80 @@ window.oatsDemo = {
       .map((note) => ({ id: note.id, sampleId: note.demo_sample, title: note.title })),
 };
 
+// The voice questions' prototype (Alex, 2026-11-29). `voices=unnamed`: every
+// conversation's voices without names, as a room conversation is before anyone
+// names them. `voiceQuestions=pair|guess|new|mix`: what the reading view asks
+// about them, one line a voice (the voice's longest), built from the names the
+// sample gave them: two names to choose from, Barley's guess, or a new voice;
+// `mix` asks one of each.
+{
+  const unnamed = params.get("voices") === "unnamed";
+  const ask = params.get("voiceQuestions");
+  const clock = (ms) => {
+    const s = Math.max(0, Math.round(ms / 1000));
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  };
+  const asked = {};
+  for (const note of unnamed || ask ? main.db.notes : []) {
+    let turns;
+    try {
+      turns = JSON.parse(note.transcript || "[]");
+    } catch {
+      continue;
+    }
+    if (ask) {
+      const longest = new Map();
+      for (const turn of turns) {
+        if (!turn.speaker || !turn.speakerName) continue;
+        const words = String(turn.text ?? "").trim().split(/\s+/).length;
+        if (words > (longest.get(turn.speaker)?.words ?? 0)) longest.set(turn.speaker, { turn, words });
+      }
+      const names = [...new Set(turns.map((turn) => turn.speakerName).filter(Boolean))];
+      const first = turns.find((turn) => Number.isFinite(turn.startMs))?.startMs ?? 0;
+      asked[note.id] = [...longest.values()]
+        .sort((a, b) => b.words - a.words)
+        .slice(0, 3)
+        .map(({ turn }, i) => {
+          const kind = ask === "mix" ? ["pair", "guess", "new"][i] : ask;
+          const other = names.find((name) => name !== turn.speakerName) ?? "Sam";
+          const choices =
+            kind === "pair"
+              ? i % 2
+                ? [turn.speakerName, other]
+                : [other, turn.speakerName]
+              : kind === "guess"
+                ? [turn.speakerName]
+                : [];
+          return {
+            speaker: turn.speaker,
+            segmentId: String(turn.id),
+            text: String(turn.text ?? "").trim(),
+            at: clock((turn.startMs ?? first) - first),
+            choices,
+            // The sample's own name for the voice, for a scripted answer (capture.mjs).
+            truth: turn.speakerName,
+          };
+        });
+    }
+    if (unnamed) {
+      note.transcript = JSON.stringify(
+        turns.map((turn) =>
+          turn.speaker
+            ? {
+                ...turn,
+                speakerName: undefined,
+                speakerIsPlaceholder: true,
+                speakerStatus: "provisional",
+                speakerLocked: false,
+              }
+            : turn
+        )
+      );
+    }
+  }
+  if (ask) window.__oatsVoiceQuestions = asked;
+}
+
 await import("/main.jsx");
 
 if (live) {

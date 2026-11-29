@@ -117,6 +117,7 @@ import { MoveToGroupMenu, NewGroupDialog, type GroupMove } from "./conversation/
 import { ScrollFade, useScrollFade } from "./conversation/useScrollFade";
 import { ConversationReview } from "./conversation/ConversationReview";
 import { TalkTime } from "./conversation/TalkTime";
+import { VoiceQuestions, type VoiceQuestion } from "./conversation/VoiceQuestions";
 import { ShownSpeaker, TranscriptView } from "./conversation/Transcript";
 import { contourLabel } from "./conversation/contourLabel";
 import {
@@ -1805,6 +1806,10 @@ function IntelligenceContent({
   // key (`talkTime.mjs`), or null for everyone. Another conversation, or the
   // list, starts from everyone again.
   const [speakerFilter, setSpeakerFilter] = useState<string | null>(null);
+  // Conversations whose voice questions were put away for now (Not now, or all answered).
+  const [voiceQuestionsShut, setVoiceQuestionsShut] = useState<ReadonlySet<number>>(
+    () => new Set()
+  );
   useEffect(() => setSpeakerFilter(null), [selectedId, reading]);
 
   // Escape: one step back towards the list, which is where every path in here
@@ -2346,6 +2351,31 @@ function IntelligenceContent({
               </Button>
             </div>
           )}
+
+          {/* Who said this: one line a voice nobody has named, answered with a
+              key or a swipe (Alex, 2026-11-29). An answer names the voice here
+              and teaches Barley the voice for the next conversation.
+              PROTOTYPE: the questions come from the demo harness
+              (`voiceQuestions=`); the voices main keeps at Stop come next. */}
+          {(() => {
+            const asked = (
+              window as unknown as { __oatsVoiceQuestions?: Record<number, VoiceQuestion[]> }
+            ).__oatsVoiceQuestions?.[selected.id];
+            if (!asked?.length || voiceQuestionsShut.has(selected.id)) return null;
+            return (
+              <VoiceQuestions
+                key={selected.id}
+                className="mt-6"
+                questions={asked}
+                onAnswer={(speaker, name) => {
+                  if (name) void renameSpeaker(speaker, name);
+                }}
+                onClose={() =>
+                  setVoiceQuestionsShut((shut) => new Set(shut).add(selected.id))
+                }
+              />
+            );
+          })()}
 
           {/* The conversation's own shape: how the talking was distributed,
               where the subject turned, what was asked and how settled it came
