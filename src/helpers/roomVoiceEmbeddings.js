@@ -78,7 +78,16 @@ class RoomVoiceEmbeddings {
    * @returns {Promise<Array<{ start: number, end: number, speaker: string }>>}
    */
   async group(lines) {
-    const { turns } = await onnxWorkerClient.request("roomVoice.group", {
+    return (await this.groupWithVoices(lines)).turns;
+  }
+
+  /**
+   * `group`, and each person's voice: the centre of their lines, by speaker,
+   * the numbers knownVoices.mjs compares with the people Barley knows.
+   * @returns {Promise<{ turns: Array<{ start: number, end: number, speaker: string }>, centres: Record<string, number[]> }>}
+   */
+  async groupWithVoices(lines) {
+    const { turns, centres } = await onnxWorkerClient.request("roomVoice.group", {
       lines: lines.map((line) => ({
         startMs: line.startMs,
         endMs: line.endMs,
@@ -89,7 +98,7 @@ class RoomVoiceEmbeddings {
       lines: lines.length,
       people: new Set(turns.map((turn) => turn.speaker)).size,
     });
-    return turns;
+    return { turns, centres: centres ?? {} };
   }
 }
 

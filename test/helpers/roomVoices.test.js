@@ -1,10 +1,12 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-let groupVoices, symmetricEigen, ROOM_VOICES;
+let groupVoices, groupVoicesWithCentres, symmetricEigen, ROOM_VOICES;
 
 test.before(async () => {
-  ({ groupVoices, symmetricEigen, ROOM_VOICES } = await import("../../src/helpers/roomVoices.mjs"));
+  ({ groupVoices, groupVoicesWithCentres, symmetricEigen, ROOM_VOICES } = await import(
+    "../../src/helpers/roomVoices.mjs"
+  ));
 });
 
 function seeded(seed) {
@@ -169,4 +171,31 @@ test("over the cap, the longest lines are grouped and the rest join them", () =>
   assert.equal(turns.length, 30);
   assert.ok(sameGrouping(lines, turns));
   assert.equal(ROOM_VOICES.MAX_CLUSTER_LINES, 600);
+});
+
+test("each person's voice is the unit centre of their lines, keyed like the turns", () => {
+  const rand = seeded(5);
+  const voices = [voice(rand), voice(rand), voice(rand)];
+  const who = Array.from({ length: 45 }, (_, i) => i % 3);
+  const lines = conversation(who, voices, rand);
+  const { turns, centres } = groupVoicesWithCentres(lines);
+  assert.deepEqual(turns, groupVoices(lines));
+  assert.deepEqual(Object.keys(centres).sort(), [...new Set(turns.map((t) => t.speaker))].sort());
+  const byStart = new Map(turns.map((t) => [Math.round(t.start * 1000), t.speaker]));
+  for (const [speaker, centre] of Object.entries(centres)) {
+    assert.ok(Array.isArray(centre));
+    assert.ok(Math.abs(Math.hypot(...centre) - 1) < 1e-9, "unit length");
+    // The centre is nearest the voice whose lines it holds.
+    const truth = lines.find((l) => byStart.get(l.startMs) === speaker).truth;
+    const sims = voices.map((v) => {
+      const n = Math.hypot(...v);
+      return v.reduce((s, x, k) => s + (x / n) * centre[k], 0);
+    });
+    assert.equal(sims.indexOf(Math.max(...sims)), truth);
+    assert.ok(sims[truth] > 0.9);
+  }
+});
+
+test("no conversation to divide: no turns and no voices", () => {
+  assert.deepEqual(groupVoicesWithCentres([]), { turns: [], centres: {} });
 });

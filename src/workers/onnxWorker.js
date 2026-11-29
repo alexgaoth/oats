@@ -239,7 +239,7 @@ async function loadRoomVoiceModules() {
     roomVoiceModules = {
       computeFbank: fbank.computeFbank,
       NUM_BINS: fbank.NUM_BINS,
-      groupVoices: voices.groupVoices,
+      groupVoicesWithCentres: voices.groupVoicesWithCentres,
     };
   }
   return roomVoiceModules;
@@ -271,17 +271,20 @@ async function roomVoiceExtract({ samplesBuffer }) {
   return { embeddingBuffer: data.buffer };
 }
 
-/** A conversation's lines, `{ startMs, endMs, embeddingBuffer }`, grouped into people. */
+/**
+ * A conversation's lines, `{ startMs, endMs, embeddingBuffer }`, grouped into
+ * people, with each person's voice (the centre of their lines).
+ */
 async function roomVoiceGroup({ lines }) {
-  const { groupVoices } = await loadRoomVoiceModules();
-  const turns = groupVoices(
+  const { groupVoicesWithCentres } = await loadRoomVoiceModules();
+  const { turns, centres } = groupVoicesWithCentres(
     (lines || []).map((line) => ({
       startMs: line.startMs,
       endMs: line.endMs,
       embedding: line.embeddingBuffer ? new Float32Array(line.embeddingBuffer) : null,
     }))
   );
-  return { turns };
+  return { turns, centres };
 }
 
 function buildTextTokenizer(tokenizerData) {

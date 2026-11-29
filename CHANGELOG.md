@@ -23,3 +23,7 @@ provenance.
   data folder, the bundle ID `com.arum.oats`, the keychain service and the
   `oats://` protocol keep their names, so an update finds everything where
   it was.
+- A name given to a voice in a room conversation is learned: at the next
+  Stop, a voice Barley is sure of (0.75 alike or more to one the reader named)
+  is named. Each person's voice is kept with its conversation, about 200
+  numbers and no audio (docs/room-speakers.md).

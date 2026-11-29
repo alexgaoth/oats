@@ -2213,7 +2213,10 @@ function IntelligenceContent({
       setSpeakerFilter(key);
       setTab("transcript");
     };
-    // Naming a voice ("Speaker 2"), once, for every turn it said here.
+    // Naming a voice ("Speaker 2"), once, for every turn it said here. In a
+    // room conversation it also teaches Barley that voice, so the next
+    // conversation with the same person names them (knownVoices.mjs); an empty
+    // name takes it back.
     const renameSpeaker = async (speaker: string, name: string) => {
       const next = selectedSegments.map((s) =>
         s.speaker === speaker
@@ -2230,6 +2233,7 @@ function IntelligenceContent({
       await window.electronAPI?.updateNote?.(selected.id, {
         transcript: serializeTranscriptSegments(next),
       });
+      await window.electronAPI?.nameRoomVoice?.(selected.id, speaker, name);
       await initializeNotes("meeting", 100);
     };
     return (

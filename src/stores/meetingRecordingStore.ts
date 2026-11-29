@@ -11,7 +11,11 @@ import { useStreamingProvidersStore } from "./streamingProvidersStore";
 import { isBuiltInMicrophone } from "../utils/audioDeviceUtils";
 import { reconcileSavedMicSelection } from "../helpers/micSelectionRecovery";
 import { getBaseLanguageCode } from "../utils/languageSupport";
-import type { SystemAudioAccessResult, SystemAudioStrategy } from "../types/electron";
+import type {
+  ConversationSpeakersPayload,
+  SystemAudioAccessResult,
+  SystemAudioStrategy,
+} from "../types/electron";
 import {
   DEFAULT_SYSTEM_AUDIO_ACCESS,
   getDisplayCaptureModeForStrategy,
@@ -1489,12 +1493,10 @@ export async function markMoment(at: number = Date.now()): Promise<ConversationM
  * updated instead of the note, so the next checkpoint keeps the speakers rather
  * than writing over them.
  */
-export async function applyConversationSpeakers(payload: {
-  noteId: number;
-  startedAt: number;
-  turns: { start: number; end: number; speaker: string }[];
-}): Promise<void> {
-  const { noteId, startedAt, turns } = payload ?? ({} as typeof payload);
+export async function applyConversationSpeakers(
+  payload: ConversationSpeakersPayload
+): Promise<void> {
+  const { noteId, startedAt, turns } = payload ?? ({} as ConversationSpeakersPayload);
   if (!noteId || !Array.isArray(turns) || !turns.length) return;
   const state = useMeetingRecordingStore.getState();
   // The store's segments while they are still this note's — recording again
@@ -1517,22 +1519,40 @@ export async function applyConversationSpeakers(payload: {
       (segment.timestamp as number) >= startedAt - 1000 &&
       Number.isFinite(segment.startMs)
   );
-  const { assignments, speakers } = assignSpeakers(sitting, turns);
+  const { assignments, speakers, renamed } = assignSpeakers(sitting, turns);
   if (!speakers.length) return;
   const before = segments
     .filter((segment) => !assignments.has(String(segment.id)))
     .reduce((most, segment) => Math.max(most, speakerNumber(segment.speaker) ?? 0), 0);
+  const numbered = (found: string) => `speaker_${(speakerNumber(found) ?? 0) + before}`;
+  // Each person's voice, kept under the number the reader sees, so that
+  // naming it later teaches Barley; and the name of each voice Barley is sure
+  // it knows (knownVoices.mjs). A name Barley gives is not kept as a voice:
+  // only a reader's own answer teaches.
+  const voices: Record<string, number[]> = {};
+  const names = new Map<string, string>();
+  for (const [label, found] of renamed) {
+    const voice = payload.voices?.[label];
+    if (voice?.length) voices[numbered(found)] = voice;
+    const known = payload.known?.[label];
+    if (known?.sure && known.name) names.set(numbered(found), known.name);
+  }
   const next = segments.map((segment) => {
     const found = assignments.get(String(segment.id));
     if (!found) return segment;
+    const speaker = numbered(found);
+    const name = names.get(speaker);
     return {
       ...segment,
-      speaker: `speaker_${(speakerNumber(found) ?? 0) + before}`,
-      speakerName: undefined,
-      speakerIsPlaceholder: true,
+      speaker,
+      speakerName: name,
+      speakerIsPlaceholder: !name,
       speakerStatus: "provisional" as const,
     };
   });
+  if (Object.keys(voices).length) {
+    void window.electronAPI?.saveRoomVoices?.(noteId, voices);
+  }
   if (live) {
     segmentsRefValue = next;
     useMeetingRecordingStore.setState({ segments: next });

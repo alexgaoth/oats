@@ -163,6 +163,15 @@ In a room on the on-device route (`ipcHandlers.js`, `startInRoomSegmenting`):
   turns go to the reader as before (`conversation-speakers`,
   `assignSpeakers`). Through the worker, SBC005 scores as in the eval: 95.2%,
   two people.
+- **A name is learned** (2026-11-29). At Stop each person's voice, the
+  centre of their lines, is kept with the conversation under the number the
+  reader sees (`room_voices`, about 200 numbers a person, no audio). Naming
+  "Speaker 2" makes that voice one of the named person's, and at the next Stop
+  a voice 0.75 alike or more to one of a person's voices, and 0.2 ahead of
+  anyone else, is named (`knownVoices.mjs`). On AMI series that meet four
+  times, a group was 0.85 to 0.99 alike to the same person's voice from
+  another meeting and at most 0.62 to anyone else's. Only a reader's names
+  teach, and a deleted conversation's voices stop counting.
 - **No audio of the room is written.** Today's pass needed the whole
   conversation as a WAV in the temporary folder (115 MB an hour) and read it
   again after Stop: 66 to 119 s on two threads for 16 to 30 minutes of

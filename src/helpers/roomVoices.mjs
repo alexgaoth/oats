@@ -323,6 +323,18 @@ function spectralGroups(points, { minPeople, maxPeople, pValues, rand, restarts 
  * @param {Partial<typeof ROOM_VOICES> & { seed?: number }} [options]
  */
 export function groupVoices(lines, options = {}) {
+  return groupVoicesWithCentres(lines, options).turns;
+}
+
+/**
+ * `groupVoices`, and each person's voice: the centre of the lines grouped as
+ * them, unit length, as a plain array keyed like the turns' speakers. It is
+ * about 200 numbers a person and no audio, and it is what lets a name given to
+ * a voice be known again in the next conversation (knownVoices.mjs;
+ * docs/room-speakers.md, "Knowing people again").
+ * @returns {{ turns: Array<{ start: number, end: number, speaker: string }>, centres: Record<string, number[]> }}
+ */
+export function groupVoicesWithCentres(lines, options = {}) {
   const o = { ...ROOM_VOICES, ...options };
   const items = (Array.isArray(lines) ? lines : [])
     .filter(
@@ -334,7 +346,7 @@ export function groupVoices(lines, options = {}) {
     .filter((l) => l.ms >= o.MIN_CLUSTER_MS)
     .sort((a, b) => b.ms - a.ms)
     .slice(0, o.MAX_CLUSTER_LINES);
-  if (grouped.length < o.MIN_LINES) return [];
+  if (grouped.length < o.MIN_LINES) return { turns: [], centres: {} };
 
   const rand = random(o.seed ?? 1);
   const labels = spectralGroups(
@@ -394,5 +406,7 @@ export function groupVoices(lines, options = {}) {
     if (!names.has(group)) names.set(group, `speaker_${String(names.size).padStart(2, "0")}`);
     turns.push({ start: l.startMs / 1000, end: l.endMs / 1000, speaker: names.get(group) });
   }
-  return turns;
+  const voices = {};
+  for (const [group, name] of names) voices[name] = Array.from(finalCentres.get(group));
+  return { turns, centres: voices };
 }
