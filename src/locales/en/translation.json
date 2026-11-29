@@ -1537,7 +1537,7 @@
     },
     "people": {
       "title": "People Barley knows",
-      "description": "Barley learns a voice when you name it in a room conversation. It keeps about 200 numbers for each conversation, never audio, and only on this Mac.",
+      "description": "Barley learns a voice when you name it in a room conversation. It keeps about 200 numbers for each person in each conversation, never audio, and only on this Mac.",
       "heard_one": "{{count}} conversation · last heard {{date}}",
       "heard_other": "{{count}} conversations · last heard {{date}}",
       "forget": "Forget",

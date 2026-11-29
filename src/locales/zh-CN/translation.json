@@ -1529,7 +1529,7 @@
     },
     "people": {
       "title": "Barley 认识的人",
-      "description": "当你在房间对话中为某个声音命名时，Barley 会记住这个声音。每次对话只保存约 200 个数字，从不保存音频，并且只保存在这台 Mac 上。",
+      "description": "当你在房间对话中为某个声音命名时，Barley 会记住这个声音。每次对话中每个人只保存约 200 个数字，从不保存音频，并且只保存在这台 Mac 上。",
       "heard_one": "{{count}} 次对话 · 最近一次 {{date}}",
       "heard_other": "{{count}} 次对话 · 最近一次 {{date}}",
       "forget": "忘记",

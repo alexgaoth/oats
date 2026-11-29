@@ -1534,7 +1534,7 @@
     },
     "people": {
       "title": "Personas que Barley conoce",
-      "description": "Barley aprende una voz cuando le pones nombre en una conversación en la sala. Guarda unos 200 números por conversación, nunca audio, y solo en este Mac.",
+      "description": "Barley aprende una voz cuando le pones nombre en una conversación en la sala. Guarda unos 200 números por persona en cada conversación, nunca audio, y solo en este Mac.",
       "heard_one": "{{count}} conversación · última vez {{date}}",
       "heard_other": "{{count}} conversaciones · última vez {{date}}",
       "forget": "Olvidar",

@@ -1534,7 +1534,7 @@
     },
     "people": {
       "title": "Personen, die Barley kennt",
-      "description": "Barley lernt eine Stimme, wenn Sie sie in einem Gespräch im Raum benennen. Pro Gespräch speichert Barley etwa 200 Zahlen, nie Audio, und nur auf diesem Mac.",
+      "description": "Barley lernt eine Stimme, wenn Sie sie in einem Gespräch im Raum benennen. Pro Person und Gespräch speichert Barley etwa 200 Zahlen, nie Audio, und nur auf diesem Mac.",
       "heard_one": "{{count}} Gespräch · zuletzt gehört {{date}}",
       "heard_other": "{{count}} Gespräche · zuletzt gehört {{date}}",
       "forget": "Vergessen",
