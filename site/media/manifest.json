@@ -1,5 +1,5 @@
 {
-  "source": "Real renderer in the demo harness, headless Chrome at 2x, light theme. Sample data: the fictional Pellwood launch review. The stills and the loops were made from the app as of 2026-11-28 (main b2114a9 with #274's demo kit): each says how in its own source. The sidebar footer's status (small.en on Metal, 0 requests) was supplied to the harness, which has no main process; it is what a packaged build shows at rest.",
+  "source": "Real renderer in the demo harness, headless Chrome at 2x, light theme. Sample data: the fictional Pellwood launch review. The stills, the loops and the film were made from the app as of 2026-11-28 (main b2114a9 with #274's demo kit): each says how in its own source. The sidebar footer's status (small.en on Metal, 0 requests) was supplied to the harness, which has no main process; it is what a packaged build shows at rest.",
   "files": [
     {
       "name": "live-window-2240.webp",
@@ -56,20 +56,22 @@
       "source": "Current code (2026-11-28): `node demo/capture.mjs --only sidebar-foot --themes light` (harness `footer=small.en`: small.en loaded on Metal, 0 requests, what a packaged build shows at rest), the sidebar's last 352 CSS px at 2x, `cwebp -q 85 -m 6 -crop 0 1096 464 704`."
     },
     {
-      "name": "oats-film.mp4",
+      "name": "barley-film.mp4",
       "width": 1920,
       "height": 1080,
-      "bytes": 3496787,
-      "shows": "The film, 63 seconds, no sound: a launch review recorded with Barley, from the title card through the live view, the summary and the board, to the GitHub end card.",
-      "alt": "A 63 second film of Barley recording a launch review: the live line and topics, question cards, the finished summary, connections and the board of all conversations."
+      "bytes": 2345568,
+      "shows": "The film, 63 seconds, no sound: the Pellwood launch review recorded with Barley. The title card, Record, a time-lapse of the line and the topics, a question the context check answers from the team's notes, the room's return to the first topic, Stop, the finished conversation, connections, search, the board, and the barley.alexgaoth.com end card.",
+      "alt": "A 63 second film of Barley recording a launch review: the line and the topics growing, a question the context check answers from the team's notes, the finished conversation, connections, search, and the board of all conversations.",
+      "source": "`npm run film` in demo/video (alex/barley-film, #274) renders the master: 1920x1080, 60 fps, crf 12. The site's copy: `ffmpeg -i out/barley-film.mp4 -r 30 -c:v libx264 -preset slow -crf 26 -pix_fmt yuv420p -movflags +faststart -an`. Its mean SSIM against the master is 0.993."
     },
     {
-      "name": "oats-film-poster.webp",
+      "name": "barley-film-poster.webp",
       "width": 1920,
       "height": 1080,
-      "bytes": 43698,
-      "shows": "Poster frame from the film at 20 seconds: the words view during the launch review.",
-      "alt": "Barley recording a launch review at 18 minutes 20 seconds, with five topic lanes and the question How long does the full migration take on production, marked Unknown."
+      "bytes": 41422,
+      "shows": "Poster frame from the film at 18.5 seconds: the context check has found the answer to a question the room did not know.",
+      "alt": "Barley recording a launch review at 8 minutes 21 seconds, with two topics in their lanes. Under the question Do we have a date from the auditors yet, marked Unknown, Barley shows Found it: Fieldwork starts November 10, from soc2-plan.md, Auditor dates.",
+      "source": "The master's frame at 18.5 s: `ffmpeg -ss 18.5 -i out/barley-film.mp4 -frames:v 1`, then `cwebp -q 85 -m 6`."
     },
     {
       "name": "loop-record.mp4",
