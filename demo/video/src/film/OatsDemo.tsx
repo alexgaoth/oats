@@ -39,7 +39,7 @@ const OVERLAP = 8;
  * from the sheet's speed curves (director/sets/pellwood.mjs): their lengths in
  * seconds (the bake prints the frame counts).
  */
-const BAKED = { lapse: 240 / 60, ret: 240 / 60 };
+const BAKED = { lapse: 205 / 60, ret: 196 / 60 };
 
 type SceneProps = { seconds: number; children: React.ReactNode };
 /** One scene of the film; the film places each after the one before it. */

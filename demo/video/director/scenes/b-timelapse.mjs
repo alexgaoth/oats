@@ -15,7 +15,8 @@ export default {
   capture: { quality: 90, slow: 3, everyNthFrame: 2 },
   async run(d) {
     await d.waitFor(READY);
-    await d.waitFor("window.oatsDemo.status().phase === 'recording'");
+    // Recording starts before the seek to 0:20 has landed; film from there.
+    await d.waitFor("window.oatsDemo.status().phase === 'recording' && window.oatsDemo.status().seconds >= 20", 60000);
     await d.record(async () => {
       // After the sidebar has stepped aside, so the cards are where they stay.
       await d.wait(2500);
