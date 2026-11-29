@@ -118,3 +118,15 @@ test("the bundled model is preferred", () => {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("grouping with voices returns each person's voice from the worker, or none", async () => {
+  const voices = new RoomVoiceEmbeddings();
+  const turns = [{ start: 0, end: 3, speaker: "speaker_00" }];
+  answer = async () => ({ turns, centres: { speaker_00: [0.6, 0.8] } });
+  assert.deepEqual(await voices.groupWithVoices([{ startMs: 0, endMs: 3000, embedding: null }]), {
+    turns,
+    centres: { speaker_00: [0.6, 0.8] },
+  });
+  answer = async () => ({ turns });
+  assert.deepEqual(await voices.groupWithVoices([]), { turns, centres: {} });
+});

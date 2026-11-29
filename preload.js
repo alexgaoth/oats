@@ -460,6 +460,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
   removeSpeakerMapping: (noteId, speakerId) =>
     ipcRenderer.invoke("remove-speaker-mapping", noteId, speakerId),
   getSpeakerProfiles: () => ipcRenderer.invoke("get-speaker-profiles"),
+  saveRoomVoices: (noteId, voices) => ipcRenderer.invoke("save-room-voices", noteId, voices),
+  nameRoomVoice: (noteId, speakerId, name) =>
+    ipcRenderer.invoke("name-room-voice", noteId, speakerId, name),
   attachSpeakerEmail: (profileId, email) =>
     ipcRenderer.invoke("attach-speaker-email", profileId, email),
   saveNoteSpeakerEmbeddings: (noteId, embeddings) =>

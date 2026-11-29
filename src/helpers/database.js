@@ -637,6 +637,44 @@ class DatabaseManager {
         )
       `);
 
+      // The people named in room conversations, and each voice a room
+      // conversation kept at Stop (roomVoices.mjs, knownVoices.mjs): one row a
+      // voice, about 200 numbers, no audio. A voice belongs to a person only
+      // once a reader names it. A deleted conversation's voices stop counting
+      // at once (getKnownRoomPeople joins live notes) and are removed at the
+      // next launch: foreign keys are not enforced here, so the cascade below
+      // is only a statement of intent. Apart from speaker_profiles: those are
+      // the call path's, made by another model, and matched at a looser 0.6.
+      this.db.exec(`
+        CREATE TABLE IF NOT EXISTS room_people (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          name TEXT NOT NULL UNIQUE,
+          created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+        )
+      `);
+
+      this.db.exec(`
+        CREATE TABLE IF NOT EXISTS room_voices (
+          note_id INTEGER NOT NULL,
+          speaker_id TEXT NOT NULL,
+          model TEXT NOT NULL,
+          embedding BLOB NOT NULL,
+          person_id INTEGER,
+          PRIMARY KEY (note_id, speaker_id),
+          FOREIGN KEY (note_id) REFERENCES notes(id) ON DELETE CASCADE,
+          FOREIGN KEY (person_id) REFERENCES room_people(id) ON DELETE SET NULL
+        )
+      `);
+      try {
+        this.db.exec("DELETE FROM room_voices WHERE note_id NOT IN (SELECT id FROM notes)");
+      } catch (error) {
+        debugLogger.warn(
+          "Room voices of deleted conversations not removed",
+          { error: error.message },
+          "database"
+        );
+      }
+
       // Sync columns for notes
       try {
         this.db.exec("ALTER TABLE notes ADD COLUMN client_note_id TEXT");
@@ -3452,6 +3490,101 @@ class DatabaseManager {
         "database"
       );
       throw error;
+    }
+  }
+
+  /**
+   * Each voice of a room conversation, as the reader numbers them
+   * (`speaker_N`), by the model that made it. Replaces what that conversation
+   * kept before for the same speakers, and keeps who a voice was named as.
+   * @param {number} noteId
+   * @param {string} model
+   * @param {Record<string, ArrayLike<number>>} voices
+   */
+  saveRoomVoices(noteId, model, voices) {
+    try {
+      if (!this.db) throw new Error("Database not initialized");
+      const save = this.db.prepare(
+        `INSERT INTO room_voices (note_id, speaker_id, model, embedding) VALUES (?, ?, ?, ?)
+         ON CONFLICT (note_id, speaker_id) DO UPDATE SET model = excluded.model, embedding = excluded.embedding`
+      );
+      const all = this.db.transaction((entries) => {
+        for (const [speakerId, voice] of entries) {
+          save.run(noteId, speakerId, model, Buffer.from(Float32Array.from(voice).buffer));
+        }
+      });
+      all(Object.entries(voices ?? {}).filter(([, voice]) => voice?.length));
+    } catch (error) {
+      debugLogger.error("Error saving room voices", { error: error.message }, "database");
+      throw error;
+    }
+  }
+
+  /**
+   * A reader named a voice of a room conversation: it becomes one of that
+   * person's voices. An empty name takes it back. False when the conversation
+   * kept no voice for that speaker (a call, or one recorded before voices were
+   * kept).
+   */
+  nameRoomVoice(noteId, speakerId, name) {
+    try {
+      if (!this.db) throw new Error("Database not initialized");
+      const voice = this.db
+        .prepare("SELECT 1 FROM room_voices WHERE note_id = ? AND speaker_id = ?")
+        .get(noteId, speakerId);
+      if (!voice) return false;
+      const trimmed = String(name ?? "").trim();
+      let personId = null;
+      if (trimmed) {
+        this.db.prepare("INSERT OR IGNORE INTO room_people (name) VALUES (?)").run(trimmed);
+        personId = this.db.prepare("SELECT id FROM room_people WHERE name = ?").get(trimmed).id;
+      }
+      this.db
+        .prepare("UPDATE room_voices SET person_id = ? WHERE note_id = ? AND speaker_id = ?")
+        .run(personId, noteId, speakerId);
+      return true;
+    } catch (error) {
+      debugLogger.error("Error naming a room voice", { error: error.message }, "database");
+      return false;
+    }
+  }
+
+  /**
+   * The people Barley knows by voice, for one model: each with every voice a
+   * reader named as them, newest first, at most `perPerson` each.
+   * @returns {Array<{ id: number, name: string, voices: Float32Array[] }>}
+   */
+  getKnownRoomPeople(model, perPerson = 20) {
+    try {
+      if (!this.db) return [];
+      const rows = this.db
+        .prepare(
+          `SELECT p.id AS id, p.name AS name, v.embedding AS embedding
+           FROM room_voices v
+           JOIN room_people p ON p.id = v.person_id
+           JOIN notes n ON n.id = v.note_id AND n.deleted_at IS NULL
+           WHERE v.model = ? ORDER BY v.rowid DESC`
+        )
+        .all(model);
+      const people = new Map();
+      for (const row of rows) {
+        const person = people.get(row.id) ?? { id: row.id, name: row.name, voices: [] };
+        if (person.voices.length < perPerson) {
+          person.voices.push(
+            new Float32Array(
+              row.embedding.buffer.slice(
+                row.embedding.byteOffset,
+                row.embedding.byteOffset + row.embedding.byteLength
+              )
+            )
+          );
+        }
+        people.set(row.id, person);
+      }
+      return [...people.values()];
+    } catch (error) {
+      debugLogger.error("Error reading known room voices", { error: error.message }, "database");
+      return [];
     }
   }
 

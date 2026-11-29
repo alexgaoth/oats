@@ -6355,19 +6355,34 @@ class IPCHandlers {
      * each line, computed while it was recorded, grouped into people
      * (roomVoiceTracker.mjs, roomVoices.mjs; docs/room-speakers.md). Runs in
      * the background — a title and a summary do not wait for it — and the
-     * voices are dropped when it is done, whatever happened.
+     * lines' voices are dropped when it is done, whatever happened. Each
+     * person's voice, the centre of their lines, goes to the renderer with
+     * the turns, with who they are when Barley knows them (knownVoices.mjs);
+     * the renderer keeps it under the number the reader sees.
      */
     const runInRoomSpeakerPass = async (finished, noteId, win) => {
       if (!finished?.voices) return;
       try {
         if (!noteId || !finished.voices.enabled) return;
         const lines = await finished.voices.collect();
-        const turns = await roomVoiceEmbeddings.group(lines);
+        const { turns, centres } = await roomVoiceEmbeddings.groupWithVoices(lines);
         if (turns.length && win && !win.isDestroyed()) {
+          let known = {};
+          try {
+            const { knownVoices } = await import("./knownVoices.mjs");
+            known = knownVoices(
+              centres,
+              this.databaseManager.getKnownRoomPeople(roomVoiceEmbeddings.MODEL_FILE)
+            );
+          } catch (error) {
+            debugLogger.warn("Known voices not matched", { error: error.message });
+          }
           win.webContents.send("conversation-speakers", {
             noteId,
             startedAt: finished.startedAt,
             turns,
+            voices: centres,
+            known,
           });
         }
       } catch (error) {
@@ -8306,6 +8321,23 @@ class IPCHandlers {
         return { success: true, profileId: resolvedProfileId };
       }
     );
+
+    // A room conversation's voices, under the numbers the reader sees
+    // (applyConversationSpeakers), kept so that naming one teaches Barley.
+    ipcMain.handle("save-room-voices", async (_event, noteId, voices) => {
+      try {
+        this.databaseManager.saveRoomVoices(noteId, roomVoiceEmbeddings.MODEL_FILE, voices);
+        return { success: true };
+      } catch (error) {
+        return { success: false, error: error.message };
+      }
+    });
+
+    // A reader named a voice of a room conversation (or took the name back):
+    // from now on Barley knows that voice as that person (knownVoices.mjs).
+    ipcMain.handle("name-room-voice", async (_event, noteId, speakerId, name) => {
+      return { success: true, kept: this.databaseManager.nameRoomVoice(noteId, speakerId, name) };
+    });
 
     ipcMain.handle("remove-speaker-mapping", async (_event, noteId, speakerId) => {
       this.databaseManager.removeSpeakerMapping(noteId, speakerId);

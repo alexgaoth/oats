@@ -73,9 +73,11 @@ function realVoices(turns) {
 /**
  * @param {Array<{ id: string, startMs?: number, endMs?: number }>} segments
  * @param {Array<{ start: number, end: number, speaker: string }>} turns seconds
- * @returns {{ assignments: Map<string, string>, speakers: string[] }}
- *   segment id → "speaker_N" (1-based, by first appearance), and the speakers
- *   in that order. Empty when fewer than two speakers were found.
+ * @returns {{ assignments: Map<string, string>, speakers: string[], renamed: Map<string, string> }}
+ *   segment id → "speaker_N" (1-based, by first appearance), the speakers in
+ *   that order, and each turn's speaker → the "speaker_N" it became (so what
+ *   came with the turns, such as each voice's centre, can follow it). Empty
+ *   when fewer than two speakers were found.
  */
 export function assignSpeakers(segments, turns) {
   const list = realVoices(
@@ -84,7 +86,7 @@ export function assignSpeakers(segments, turns) {
       .map((t) => ({ startMs: t.start * 1000, endMs: t.end * 1000, label: String(t.speaker) }))
   );
   const raw = new Map();
-  if (!list.length) return { assignments: raw, speakers: [] };
+  if (!list.length) return { assignments: raw, speakers: [], renamed: new Map() };
 
   const timed = (Array.isArray(segments) ? segments : [])
     .filter((s) => s && s.id != null && Number.isFinite(s.startMs) && Number.isFinite(s.endMs))
@@ -118,11 +120,11 @@ export function assignSpeakers(segments, turns) {
     const label = raw.get(String(segment.id));
     if (label && !order.includes(label)) order.push(label);
   }
-  if (order.length < 2) return { assignments: new Map(), speakers: [] };
+  if (order.length < 2) return { assignments: new Map(), speakers: [], renamed: new Map() };
   const rename = new Map(order.map((label, i) => [label, `speaker_${i + 1}`]));
   const assignments = new Map();
   for (const [id, label] of raw) assignments.set(id, rename.get(label));
-  return { assignments, speakers: order.map((label) => rename.get(label)) };
+  return { assignments, speakers: order.map((label) => rename.get(label)), renamed: rename };
 }
 
 /** "speaker_3" → 3; anything else → null. */

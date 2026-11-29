@@ -31,6 +31,19 @@ export interface ApiKeyChange {
 }
 
 /** What the sidebar's footer reads from the main process (onDeviceStatus.js). */
+/**
+ * Who spoke in a room conversation, after Stop (ipcHandlers.js,
+ * runInRoomSpeakerPass): the turns, each person's voice, and who of the people
+ * Barley knows each voice is (knownVoices.mjs), all by the pass's own labels.
+ */
+export interface ConversationSpeakersPayload {
+  noteId: number;
+  startedAt: number;
+  turns: { start: number; end: number; speaker: string }[];
+  voices?: Record<string, number[]>;
+  known?: Record<string, { id: number; name: string; similarity: number; sure: boolean }>;
+}
+
 export interface OnDeviceStatus {
   /** Requests that left this machine since launch (networkLedger.js). */
   requests: { outbound: number; since: number };
@@ -627,11 +640,7 @@ declare global {
       requestMarkMoment?: () => Promise<{ success: boolean }>;
       onMarkMoment?: (callback: () => void) => () => void;
       onConversationSpeakers?: (
-        callback: (payload: {
-          noteId: number;
-          startedAt: number;
-          turns: { start: number; end: number; speaker: string }[];
-        }) => void
+        callback: (payload: ConversationSpeakersPayload) => void
       ) => () => void;
       requestToggleConversation?: () => Promise<{ success: boolean }>;
       // Quitting during a conversation: main asks the panel to finish it, and
@@ -1850,6 +1859,17 @@ declare global {
         profileId?: number | null
       ) => Promise<{ success: boolean; profileId: number | null }>;
       removeSpeakerMapping?: (noteId: number, speakerId: string) => Promise<{ success: boolean }>;
+      /** A room conversation's voices, by the speaker numbers the reader sees. */
+      saveRoomVoices?: (
+        noteId: number,
+        voices: Record<string, number[]>
+      ) => Promise<{ success: boolean; error?: string }>;
+      /** A reader named a voice (an empty name takes it back); `kept` is false when no voice was kept for it. */
+      nameRoomVoice?: (
+        noteId: number,
+        speakerId: string,
+        name: string
+      ) => Promise<{ success: boolean; kept: boolean }>;
       getSpeakerProfiles?: () => Promise<
         Array<{
           id: number;
