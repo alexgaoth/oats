@@ -8,30 +8,39 @@ export default {
   name: "pellwood",
   query: "",
   /** b-timelapse: the replay at six times from 0:20, up to here. */
-  lapseUntil: 730,
+  lapseUntil: 480,
+  /** c-timelapse: from just after the check's answer, at six times, up to here. */
+  returnUntil: 730,
   /**
    * The film's two time-lapses (director/bake-lapse.mjs), at demo times:
-   * speed in clip seconds per film second (the replay's six times on top).
-   * - b-lapse: from just after where the record scene leaves the clock (0:25, 18x), fast
-   *   through the launch date and the SAML fix, down to 6x where d-check
-   *   picks up (7:50).
-   * - c-lapse: from just after d-check's answer, fast through SOC 2, and slow
-   *   (21x) for the room's climb back to the launch date at about 11:46.
+   * speed in clip seconds per film second (each take's six times on top).
+   * - b-lapse, from b-timelapse: from just after where the record scene leaves
+   *   the clock (0:25, 18x), fast through the launch date and the SAML fix,
+   *   down to 6x where d-check picks up (7:50).
+   * - c-lapse, from c-timelapse: from just after d-check's answer (8:26), fast
+   *   through SOC 2, and slow (21x) for the room's climb back to the launch
+   *   date at about 11:46.
    */
   lapses: {
-    "b-lapse": [
-      { demo: 25, speed: 3 },
-      { demo: 50, speed: 30 },
-      { demo: 440, speed: 30 },
-      { demo: 468, speed: 1 },
-    ],
-    "c-lapse": [
-      { demo: 506, speed: 1 },
-      { demo: 530, speed: 30 },
-      { demo: 680, speed: 30 },
-      { demo: 698, speed: 3.5 },
-      { demo: 728, speed: 3.5 },
-    ],
+    "b-lapse": {
+      take: "b-timelapse",
+      points: [
+        { demo: 25, speed: 3 },
+        { demo: 50, speed: 30 },
+        { demo: 440, speed: 30 },
+        { demo: 468, speed: 1 },
+      ],
+    },
+    "c-lapse": {
+      take: "c-timelapse",
+      points: [
+        { demo: 506, speed: 1 },
+        { demo: 530, speed: 30 },
+        { demo: 680, speed: 30 },
+        { demo: 698, speed: 3.5 },
+        { demo: 728, speed: 3.5 },
+      ],
+    },
   },
   /** d-check: from here, the question the room cannot answer and the team's notes can. */
   checkFrom: 470,

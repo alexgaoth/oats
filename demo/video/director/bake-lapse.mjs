@@ -19,32 +19,28 @@ import SHEET from "./sets/pellwood.mjs";
 
 const here = path.dirname(new URL(import.meta.url).pathname);
 const root = path.resolve(here, "..");
-const dir = path.join(root, "out/capture/b-timelapse");
-const capture = JSON.parse(fs.readFileSync(path.join(dir, "capture.json"), "utf8"));
 const FPS = 60;
 
-// Where the take shows a demo time. The take logs the replay's own clock every
-// two seconds ("demo" cues): a straight line through them, once the seek to
-// 0:20 has landed. An older take without them uses two clock readings off its
-// frames (the sheet's lapseClock).
-const readings = capture.cues
-  .filter((cue) => cue.name === "demo" && cue.seconds >= 20)
-  .map((cue) => ({ clip: cue.t / 1000, demo: cue.seconds }));
-let clipAt;
-if (readings.length >= 2) {
+/**
+ * Where a take shows a demo time. The take logs the replay's own clock every
+ * two seconds ("demo" cues): a straight line through them, from the first.
+ */
+function clockOf(capture) {
+  const readings = capture.cues.filter((cue) => cue.name === "demo").map((cue) => ({ clip: cue.t / 1000, demo: cue.seconds }));
+  if (readings.length < 2) throw new Error(`${capture.scene}: fewer than two clock readings`);
   const n = readings.length;
   const mx = readings.reduce((sum, r) => sum + r.demo, 0) / n;
   const my = readings.reduce((sum, r) => sum + r.clip, 0) / n;
   const slope =
     readings.reduce((sum, r) => sum + (r.demo - mx) * (r.clip - my), 0) /
     readings.reduce((sum, r) => sum + (r.demo - mx) ** 2, 0);
-  clipAt = (demoSeconds) => my + slope * (demoSeconds - mx);
-} else {
-  const [A, B] = SHEET.lapseClock;
-  clipAt = (demoSeconds) => A.clip + ((demoSeconds - A.demo) * (B.clip - A.clip)) / (B.demo - A.demo);
+  return (demoSeconds) => my + slope * (demoSeconds - mx);
 }
 
-for (const [name, points] of Object.entries(SHEET.lapses)) {
+for (const [name, { take, points }] of Object.entries(SHEET.lapses)) {
+  const dir = path.join(root, "out/capture", take);
+  const capture = JSON.parse(fs.readFileSync(path.join(dir, "capture.json"), "utf8"));
+  const clipAt = clockOf(capture);
   // The sheet's speed curve, from demo times to the take's clip times, with
   // S-curves between the points (src/edit/speedCurve.mjs).
   const curve = speedCurve(points.map((point) => ({ at: clipAt(point.demo), speed: point.speed })));

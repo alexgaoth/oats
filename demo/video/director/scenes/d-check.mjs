@@ -10,7 +10,9 @@ import { READY, SHEET, questionRow, url } from "./_base.mjs";
 const row = questionRow(SHEET.checkQuestion);
 
 export default {
-  url: url(`demo=live&from=${SHEET.checkFrom}&end=hold&check=1`),
+  // The seek lands 30 s early: the cards' ages ("7m") refresh every 15 s, and
+  // right after a seek they read "now" until they do.
+  url: url(`demo=live&from=${SHEET.checkFrom - 30}&end=hold&check=1`),
   cursorStart: { x: 1180, y: 560 },
   async run(d) {
     await d.waitFor(READY);

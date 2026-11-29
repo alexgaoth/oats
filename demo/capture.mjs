@@ -29,18 +29,20 @@ const SHOTS = [
   { name: "sidebar-foot", query: "footer=small.en", script: "" },
   // The site's screens (site/media/manifest.json says how each is cropped).
   // A window the app can have: its default is 1200x800, its minimum 880x680.
+  // The live ones are 900 px tall: the details view gives the flow card what
+  // height is left, and at 700 px its lanes showed one and a half rows.
   // The hero: the live view at 11:09, three topics, and the questions so far
   // on the line (the details, the app's default view; the context check on).
   {
     name: "site-live",
-    size: "1120x700",
+    size: "1120x900",
     query: "demo=live&from=665&end=hold&check=1",
     script: "await demo.untilSeconds(668)",
   },
   // The lanes at 12:33, just after the room went back to the first topic.
   {
     name: "site-topics",
-    size: "1120x700",
+    size: "1120x900",
     query: "demo=live&from=750&end=hold&check=1",
     script: "await demo.untilSeconds(753)",
   },

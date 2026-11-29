@@ -157,7 +157,8 @@ for (const loop of LOOPS) {
   execFileSync(ffmpeg, [
     "ffmpeg", "-y", "-loglevel", "error",
     "-framerate", String(LOOP_FPS), "-i", path.join(seq, "%06d.jpg"),
-    "-vf", `${crop}${scale},fps=${ANIM_FPS}`, path.join(animDir, "%04d.png"),
+    // Remotion's ffmpeg has no fps filter; -r on the output drops frames the same way.
+    "-vf", `${crop}${scale}`, "-r", String(ANIM_FPS), path.join(animDir, "%04d.png"),
   ]);
   const pngs = fs.readdirSync(animDir).filter((name) => name.endsWith(".png")).sort().map((name) => path.join(animDir, name));
   execFileSync("img2webp", ["-loop", "0", "-lossy", "-q", "60", "-m", "4", "-d", String(Math.round(1000 / ANIM_FPS)), ...pngs, "-o", path.join(outDir, `${loop.name}.anim.webp`)]);
