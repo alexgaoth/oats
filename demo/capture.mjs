@@ -29,26 +29,26 @@ const SHOTS = [
   { name: "sidebar-foot", query: "footer=small.en", script: "" },
   // The site's screens (site/media/manifest.json says how each is cropped).
   // A window the app can have: its default is 1200x800, its minimum 880x680.
-  // The hero: the live view at 11:09, three topics, and an answered, an
-  // unknown and an unanswered question on the line.
+  // The hero: the live view at 11:09, three topics, and the questions so far
+  // on the line (the details, the app's default view; the context check on).
   {
     name: "site-live",
     size: "1120x700",
-    query: "demo=live&from=665&end=hold&view=calm",
+    query: "demo=live&from=665&end=hold&check=1",
     script: "await demo.untilSeconds(668)",
   },
   // The lanes at 12:33, just after the room went back to the first topic.
   {
     name: "site-topics",
     size: "1120x700",
-    query: "demo=live&from=750&end=hold&view=calm",
+    query: "demo=live&from=750&end=hold&check=1",
     script: "await demo.untilSeconds(753)",
   },
   // The context check under an unknown question, from the demo's team folder.
   {
     name: "site-check",
     size: "880x900",
-    query: "check=1&demo=live&from=470&end=hold&view=words",
+    query: "check=1&demo=live&from=470&end=hold",
     script: "await demo.untilSeconds(512)",
   },
   // The finished conversation, at the app's default window.
