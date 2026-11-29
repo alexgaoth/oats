@@ -39,7 +39,7 @@ The conversations that matter happen around a table. Taking notes pulls you out 
 Press <kbd>⇧</kbd><kbd>⌘</kbd><kbd>O</kbd> and talk. One line draws the conversation live: a notch where the topic changes, a mark where someone asks. Its height is how loud the room is. The sidebar steps aside while you record, and under the clock two quiet counters keep the words and the questions so far. Speech is transcribed on your Mac with whisper.cpp, on the GPU, and <kbd>M</kbd> marks a moment.
 
 <p align="center">
-  <img src="docs/media/loop-record.webp" width="840" alt="Recording starts: the sidebar steps aside, and over a few minutes the line grows and the topics fill their lanes">
+  <img src="docs/media/loop-record.webp" width="840" alt="Recording starts: the sidebar steps aside, and over a few minutes the line grows, the topics fill their lanes, and the room comes back to the first topic">
 </p>
 
 ### Topics name themselves
@@ -49,7 +49,7 @@ Each topic gets its name from what was said. When the room comes back to one, th
 The conversation flow under the line keeps one lane per topic, in the order raised, with the minutes spent on each. **Graph** shows the same topics by when each was raised and how unsettled it still is. Barley finds the topics on your Mac and names each with a phrase said in it, and the writing model names it more exactly as it grows. Under the lanes are topics that came up with these in earlier conversations and have not come up yet.
 
 <p align="center">
-  <img src="site/media/topic-lanes.webp" width="840" alt="Conversation flow at 12:33, three topics and one return to an earlier topic. The line steps down from Pellwood launch date decision to SAML clock skew fix and SOC 2 audit timeline, then goes back up to Pellwood launch date decision, where the room is now.">
+  <img src="site/media/topic-lanes.webp" width="840" alt="Conversation flow at 12:33, three topics and one return to an earlier topic. The line steps down from Pellwood launch date decision to SAML clock skew fix and SOC 2 audit timeline, then goes back up to Pellwood launch date decision, where the room is now. Below the lanes, what that topic is about: the launch is planned for Tuesday the 3rd, to be locked after this review.">
 </p>
 
 ### Every question, caught as it's asked
@@ -66,7 +66,7 @@ On the line, a question is a mark. With the transcript shown, it is also a card 
 | **Open** | Nobody has replied yet. |
 
 <p align="center">
-  <img src="docs/media/loop-questions.webp" width="560" alt="A question is asked and its card appears as Open. After someone says they do not know, it turns Unknown and Barley searches it on the web">
+  <img src="docs/media/loop-questions.webp" width="560" alt="A question is asked and its card appears as Open. After someone says they do not know, it turns Unknown, and Barley finds the answer in the team's notes: Fieldwork starts November 10">
 </p>
 
 ### Unsure answers, checked on the spot
@@ -76,7 +76,7 @@ When an answer sounds unsure, Barley looks it up in your notes and past conversa
 It is off by default: turn on the context check in Settings and choose a folder of notes. Under the question, Barley says **That's right**, **Wait, that's wrong**, or **Found it** when the room did not know, with the answer and the file it came from. When the folder and your past conversations have no answer, Barley can also ask Claude Code, if you turn that on too: it reads your GitHub, Linear, Notion and Slack connections, read only, and the question and the reply go to Anthropic, and the search text to those services.
 
 <p align="center">
-  <img src="site/media/check-live.webp" width="640" alt="A recording at 8:33. Under the question Do we have a date from the auditors yet, asked 17 seconds earlier and marked Unknown, Barley shows Found it: Fieldwork starts November 10, from soc2-plan.md, Auditor dates. The transcript below has the reply: I don't know yet.">
+  <img src="site/media/check-live.webp" width="640" alt="A recording at 8:33. Under the question Do we have a date from the auditors yet, asked 17 seconds earlier and marked Unknown, Barley shows Found it: Fieldwork starts November 10, from soc2-plan.md, Auditor dates. Above it, the line and the two topics so far.">
 </p>
 
 ### Written up when you stop
@@ -86,7 +86,7 @@ Title, summary, talk time for each person, and the transcript with every voice t
 The summary starts by itself when you stop, with the threads the conversation followed, the decisions and the action items, next to how each question ended. It is written by a model on your Mac, which Barley downloads by itself, or with your own API key. The transcript, the voices, the questions and the shape of the conversation need no writing model.
 
 <p align="center">
-  <img src="site/media/conversation-finished.webp" width="560" alt="The finished conversation, Enterprise launch review: SSO gates the date. 29 minutes, 9 speakers, 3 marked moments, and 15 questions: 9 answered, 3 unknown, 2 unanswered, 1 open. Below, the shape of the conversation with each question in its place, and talk time for each person, from Maya at 18 percent to Omar at 2 percent.">
+  <img src="site/media/conversation-finished.webp" width="560" alt="The finished conversation, Enterprise launch review: SSO gates the date. 29 minutes, 9 speakers, 3 marked moments, and 15 questions: 9 answered, 3 unknown, 2 unanswered, 1 open. Left open last time: import tickets. Below, the shape of the conversation with each question in its place, and talk time for each person, from Maya at 18 percent to Omar at 2 percent.">
 </p>
 
 ### Find anything anyone said
