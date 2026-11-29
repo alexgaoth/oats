@@ -13,7 +13,7 @@
 //  - Under ASK: a voice Barley has not met.
 //
 // On the four AMI series where the same four people meet four times
-// (docs/room-speakers.md, "Knowing people again"), a group was 0.85 to 0.99
+// (docs/room-speakers.md, "Knowing people again"), a group was 0.85 to 0.98
 // alike to the same person's voice from another meeting and at most 0.62 to
 // anybody else's. The call path's 0.6 would have named a wrong person there.
 //
