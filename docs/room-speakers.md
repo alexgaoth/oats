@@ -184,6 +184,99 @@ to 0.00 s and their ends to 0.25 s at the median, two people found, and 17 of
 17 turns on the right person. Deepgram and AssemblyAI turns carry no offsets
 yet and get no speakers.
 
+## Four people round a table (AMI, 2026-11-29)
+
+Alex, after a two-person room test: "we need increase the ability of identifying
+who is talking", and Barley should learn the people who keep coming back, in a
+company or a group of friends, from a few quick answers.
+
+**The data.** 28 meetings of the AMI corpus (Carletta et al., 2005; CC BY 4.0):
+four people round a meeting-room table (three in EN2002c; in TS3003a two of the
+four hold nearly all the speech), recorded by the first microphone of the array
+on the table: one far microphone, like a laptop's. The truth is AMI's own
+annotation (manual 1.6.2): each person's segments and words, the person named
+by AMI's participant ID, so one person keeps one name across a series. Four
+series hold the same four people in four meetings (ES2004, IS1009, TS3003 a to
+d, EN2002 a to d). `scripts/ami-room-corpus.mjs` lays them out for the eval;
+nothing leaves the computer, and no audio is in this repository.
+
+**The pass today** (`roomVoices.mjs`, ERes2Net): 88.0% of the lines on the
+right person, but the right number of people in 8 of 28: too many in 17 (one
+extra, or two in ES2007a) and one too few in 3. Over the 11,658 lines scored,
+the misses are lines that hold two people (6.1% of the lines, where the person
+holding most of a line has under 80% of it), a group that is nobody (3.2%),
+and clean lines in the wrong person's group (1.9%).
+
+**The extra group is a place, not a person.** Its lines are as alike to their
+centre as a person's are (0.69 at the median against 0.67), its centre is far
+from every other group (0.26 against 0.37), and no one person holds more than
+33 to 58% of it in 16 of the 19. It is likely where someone stands to
+present, away from the table's microphone: a model trained on close voices
+(VoxCeleb) hears the room more than the person there.
+
+Tried, and not kept:
+
+| change | right | right count |
+| --- | --- | --- |
+| today | 88.0% | 8/28 |
+| lines whose 1.5 s windows disagree (halves under 0.4 alike) left out of the grouping, then placed by the windows' votes | 85.4% | 10/28 |
+| the same, the lines that truly hold two people left out (from the truth) | 86.6% | 7/28 |
+
+Short windows are too noisy to tell a line with two people from a clean one (at
+0.4 they find 71% of the first and flag 24% of the second).
+
+Nor does knowing the voices remove the extra group. With each person's voice
+taken from the series' other meetings, letting two groups take the same name
+(so merging them) raised the lines named right from 88.1% to 88.8% only at a
+loose 0.4 likeness, with 7.6% named wrong, and the right count from 4 to 7 of
+the 16 series meetings; at 0.5 and above it changed nothing. The place group
+is like nobody's voice.
+
+**Voice models trained at several distances do not help here.** 3D-Speaker's
+"common" models were trained on recordings made at several distances and on
+several devices (mostly Chinese speech). On the 16 meetings of the four
+series, with the app's pass unchanged:
+
+| model (sherpa-onnx release) | size | right | right count |
+| --- | --- | --- | --- |
+| ERes2Net, VoxCeleb (the app's) | 26.5 MB | 87.8% | 4/16 |
+| ERes2Net large, 3D-Speaker | 116 MB | 86.4% | 3/16 |
+| ERes2NetV2, common | 71.4 MB | 81.3% | 6/16 |
+| CAM++, common advanced (Chinese and English) | 28.3 MB | 80.5% | 4/16 |
+
+None was better in more than 4 of the 16. Their features were checked against
+sherpa-onnx's own (cosine 1.00 on three lines each), so the front end is not
+the cause.
+
+## Knowing people again (2026-11-29)
+
+Until 2026-11-29 the app kept no voice after a conversation, so a name given
+to "Speaker 2" was that conversation's only. What a conversation can keep at
+Stop is each group's centre: about 200 numbers a person, never audio (#275
+keeps it). On the four series, each group that is one person (70% of its lines
+or more) was compared with that person's centre from another meeting of the
+series, and with the nearest other person's:
+
+| | how alike (cosine) |
+| --- | --- |
+| the right person | 0.85 at the lowest, 0.94 at the median |
+| the nearest other person | 0.38 at the median, 0.62 at the highest |
+
+So a group can take a known name when it is 0.75 alike or more and 0.2 ahead of
+the next name. The call path's rule, 0.6 (`ipcHandlers.js`), would have named a
+wrong person here. One meeting room and one microphone hold each series, so a
+person met in another room will be less alike: between 0.6 and 0.75 Barley
+asks rather than names.
+
+One answer a voice is enough. In a simulation of Barley asking "who said this?"
+about the line nearest each group's centre and taking the truth as the answer
+(`scripts/people-labels-eval.mjs --series`), the third and fourth meetings of
+each series were named as well as their grouping allows (91.5% and 85.1% of the
+lines, the same as the best match of groups to people); asking 2, 3 or 5 lines
+a group changed nothing. The second meetings reached 71.6% only because some
+people barely spoke in the first, so nobody had been asked about them yet.
+Naming is limited by the grouping, not by the answers.
+
 ## Reproduce
 
 ```bash
@@ -194,3 +287,17 @@ node scripts/room-speakers-eval.mjs --corpus ~/oats-asr-cache/sbcsae \
 
 The corpus directory holds `wav16/<id>.wav` and `trn/<id>.trn`. The model is in
 sherpa-onnx's `speaker-recongition-models` release.
+
+AMI (the meetings' `Array1-01` audio and the manual annotations 1.6.2 in one
+folder, `audio/` and `annotations/`):
+
+```bash
+node scripts/ami-room-corpus.mjs --ami ~/oats-asr-cache/AMI --out ~/oats-asr-cache/ami-room
+node scripts/people-labels-eval.mjs --corpus ~/oats-asr-cache/ami-room \
+  --model ~/oats-plans/models-test/speaker/3dspeaker_speech_eres2net_sv_en_voxceleb_16k.onnx \
+  --cache ~/oats-asr-cache/ami-room/cache --baseline all \
+  --series ES2004,IS1009,TS3003,EN2002 --known
+```
+
+The first run embeds every line (about 9 minutes on two cores for the 28
+meetings) and keeps the voices in `--cache`; later runs only group and name.
