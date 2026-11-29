@@ -75,11 +75,12 @@ const LOOPS = [
     poster: "last",
   },
   {
-    // The question cards' left 600 CSS px, 1:1 at 2x: the site shows this loop
-    // about 600 px wide, so the cards' words stay at the app's own size.
+    // The question cards' words (their left 460 CSS px), at 2x: the site shows
+    // this loop about 600 px wide, so the words are a little larger than the
+    // app draws them. The cards' Search and dismiss buttons are cut off.
     name: "loop-questions",
-    size: [1200, 600],
-    crop: { x: 248, y: 590, w: 600, h: 300 },
+    size: [920, 600],
+    crop: { x: 248, y: 590, w: 460, h: 300 },
     segments: [
       {
         clip: "d-check",
