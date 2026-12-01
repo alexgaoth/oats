@@ -2715,6 +2715,20 @@
       "replaceEllipsis": "置き換える…",
       "replaceTitle": "{{name}} を置き換える",
       "replaceDescription": "新しいキーを貼り付けてください。このキーの名前と、このキーを使う機能はそのまま引き継がれます。"
+    },
+    "voiceQuestions": {
+      "title": "これを言ったのは誰？",
+      "guess": "{{name}}さんですか？",
+      "progress": "{{index}} / {{count}}",
+      "no": "いいえ",
+      "yes": "はい",
+      "someoneElse": "別の人",
+      "skip": "スキップ",
+      "namePlaceholder": "名前",
+      "save": "保存",
+      "close": "後で",
+      "done_one": "次回から Barley はこの声を聞き分けます。",
+      "done_other": "次回から Barley はこの {{count}} 人の声を聞き分けます。"
     }
   },
   "questionCard": {

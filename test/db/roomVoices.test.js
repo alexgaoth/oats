@@ -151,3 +151,83 @@ test("another model's voices are never read", (t) => {
   assert.deepEqual(known(db), []);
   assert.deepEqual(known(db, "another_model.onnx"), [{ name: "Maya", voices: [[1, 0, 0]] }]);
 });
+
+test("a name is the same person however it is cased", (t) => {
+  const db = createDb(t);
+  if (!db) return;
+  const [first, second] = [room(db), room(db)];
+  db.saveRoomVoices(first, MODEL, { speaker_1: [1, 0, 0] });
+  db.saveRoomVoices(second, MODEL, { speaker_1: [0, 1, 0] });
+  db.nameRoomVoice(first, "speaker_1", "Maya");
+  db.nameRoomVoice(second, "speaker_1", "maya");
+  assert.deepEqual(known(db), [
+    {
+      name: "Maya",
+      voices: [
+        [0, 1, 0],
+        [1, 0, 0],
+      ],
+    },
+  ]);
+});
+
+test("a conversation can be left out of the people it is compared with", (t) => {
+  const db = createDb(t);
+  if (!db) return;
+  const [before, now] = [room(db), room(db)];
+  db.saveRoomVoices(before, MODEL, { speaker_1: [1, 0, 0] });
+  db.saveRoomVoices(now, MODEL, { speaker_1: [0, 1, 0] });
+  db.nameRoomVoice(before, "speaker_1", "Maya");
+  db.nameRoomVoice(now, "speaker_1", "Maya");
+  const others = db.getKnownRoomPeople(MODEL, 20, now);
+  assert.deepEqual(
+    others.map((p) => p.voices.map((v) => Array.from(v))),
+    [[[1, 0, 0]]]
+  );
+});
+
+test("who said this: unnamed voices not asked about, once each", (t) => {
+  const db = createDb(t);
+  if (!db) return;
+  const id = room(db);
+  db.saveRoomVoices(id, MODEL, {
+    speaker_1: [1, 0, 0],
+    speaker_2: [0, 1, 0],
+    speaker_3: [0, 0, 1],
+  });
+  db.nameRoomVoice(id, "speaker_1", "Maya");
+  const ask = () =>
+    Object.fromEntries(
+      Object.entries(db.getRoomVoicesToAsk(id, MODEL)).map(([speaker, voice]) => [
+        speaker,
+        Array.from(voice),
+      ])
+    );
+  assert.deepEqual(ask(), { speaker_2: [0, 1, 0], speaker_3: [0, 0, 1] });
+  assert.equal(db.markRoomVoiceAsked(id, "speaker_2"), true);
+  assert.deepEqual(ask(), { speaker_3: [0, 0, 1] });
+  assert.equal(db.markRoomVoiceAsked(id, "speaker_9"), false);
+  assert.deepEqual(db.getRoomVoicesToAsk(id, "another_model.onnx"), {});
+  assert.equal(db.countAskedRoomVoices(id), 1);
+  db.markRoomVoiceAsked(id, "speaker_3");
+  assert.equal(db.countAskedRoomVoices(id), 2);
+  assert.equal(db.countAskedRoomVoices(id + 1000), 0);
+  // Saving the voices again (a pass run again) does not ask again.
+  db.saveRoomVoices(id, MODEL, { speaker_2: [0, 0.8, 0.6] });
+  assert.deepEqual(db.getRoomVoicesToAsk(id, MODEL), {});
+});
+
+test("a database from before the questions gets the asked column at launch", (t) => {
+  const db = createDb(t);
+  if (!db) return;
+  const id = room(db);
+  db.saveRoomVoices(id, MODEL, { speaker_1: [1, 0, 0] });
+  // As #275 left it: room_voices without asked_at.
+  db.db.exec("ALTER TABLE room_voices DROP COLUMN asked_at");
+  db.db.close();
+  const again = new DatabaseManager();
+  t.after(() => again.db?.close());
+  const columns = again.db.prepare("PRAGMA table_info(room_voices)").all();
+  assert.ok(columns.some((column) => column.name === "asked_at"));
+  assert.deepEqual(Object.keys(again.getRoomVoicesToAsk(id, MODEL)), ["speaker_1"]);
+});

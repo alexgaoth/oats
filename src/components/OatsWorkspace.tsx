@@ -117,6 +117,7 @@ import { MoveToGroupMenu, NewGroupDialog, type GroupMove } from "./conversation/
 import { ScrollFade, useScrollFade } from "./conversation/useScrollFade";
 import { ConversationReview } from "./conversation/ConversationReview";
 import { TalkTime } from "./conversation/TalkTime";
+import { VoiceQuestions, type VoiceQuestion } from "./conversation/VoiceQuestions";
 import { ShownSpeaker, TranscriptView } from "./conversation/Transcript";
 import { contourLabel } from "./conversation/contourLabel";
 import {
@@ -159,6 +160,7 @@ import {
 import { checkpointRisk, transcriptionStalled } from "../helpers/recordingHealth.mjs";
 import TranscriptLagBadge from "./conversation/TranscriptLagBadge";
 import { speakerKey, talkTime } from "../helpers/talkTime.mjs";
+import { voiceQuestions } from "../helpers/voiceQuestions.mjs";
 import { findResumableConversation } from "../helpers/conversationResume.mjs";
 import { parseDbTimestamp } from "../helpers/dbTime.mjs";
 import { NO_EVENTS, useContourStrip, useStoredContour } from "./conversation/useContour";
@@ -1620,6 +1622,11 @@ function IntelligenceViews(props: React.ComponentProps<typeof IntelligenceConten
   );
 }
 
+// Conversations whose "Who said this?" was put away with Not now, or closed
+// when answered: away until Barley starts again, wherever the reader goes.
+// A skipped or answered voice is not asked about again at all (main keeps it).
+const voiceQuestionsShut = new Set<number>();
+
 function IntelligenceContent({
   view,
   setView,
@@ -2137,6 +2144,47 @@ function IntelligenceContent({
     () => parseSegments(selected?.transcript ?? null),
     [selected?.transcript]
   );
+
+  // "Who said this?" (voiceQuestions.mjs) for the opened room conversation,
+  // never while it is being recorded. Built when it opens, and again when its
+  // voices land after Stop (the speakers the transcript tells apart change; a
+  // name given to one does not), so an answer does not reshuffle the rest.
+  const recordingId = useMeetingRecordingStore((s) => (s.isRecording ? s.recordingNoteId : null));
+  const [voiceAsk, setVoiceAsk] = useState<{
+    noteId: number;
+    fetched: number;
+    questions: VoiceQuestion[];
+    names: string[];
+  } | null>(null);
+  const [, setVoiceAskShut] = useState(0);
+  const segmentsNow = useRef(selectedSegments);
+  segmentsNow.current = selectedSegments;
+  const speakerIds = useMemo(
+    () => [...new Set(selectedSegments.map((s) => s.speaker).filter(Boolean))].sort().join(" "),
+    [selectedSegments]
+  );
+  const askNoteId = reading && selected && selected.id !== recordingId ? selected.id : null;
+  useEffect(() => {
+    if (askNoteId == null || voiceQuestionsShut.has(askNoteId)) return undefined;
+    let cancelled = false;
+    void Promise.resolve(window.electronAPI?.getRoomVoiceQuestions?.(askNoteId)).then((payload) => {
+      if (cancelled) return;
+      // Every answer and skip counts at once: a conversation opened again asks
+      // only what is left of its three, and nothing once they are asked.
+      setVoiceAsk((last) => ({
+        noteId: askNoteId,
+        fetched: (last?.fetched ?? 0) + 1,
+        questions: payload?.voices?.length
+          ? voiceQuestions(segmentsNow.current, payload.voices, { asked: payload.asked })
+          : [],
+        names: payload?.names ?? [],
+      }));
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [askNoteId, speakerIds]);
+
   const selectedTopics = useMemo(
     () => readTopicSnapshot(selected?.conversation_topics ?? null)?.nodes ?? [],
     [selected?.conversation_topics]
@@ -2350,6 +2398,29 @@ function IntelligenceContent({
               </Button>
             </div>
           )}
+
+          {/* Who said this: one line a voice nobody has named, answered with a
+              key, a swipe or a press (Alex, 2026-11-29). An answer names the
+              voice here and teaches Barley the voice for the next conversation;
+              a skip is kept too, so a voice is asked about once. */}
+          {voiceAsk?.noteId === selected.id &&
+            voiceAsk.questions.length > 0 &&
+            !voiceQuestionsShut.has(selected.id) && (
+              <VoiceQuestions
+                key={`${voiceAsk.noteId}:${voiceAsk.fetched}`}
+                className="mt-6"
+                questions={voiceAsk.questions}
+                names={voiceAsk.names}
+                onAnswer={(speaker, name) => {
+                  void window.electronAPI?.markRoomVoiceAsked?.(selected.id, speaker);
+                  if (name) void renameSpeaker(speaker, name);
+                }}
+                onClose={() => {
+                  voiceQuestionsShut.add(selected.id);
+                  setVoiceAskShut((closed) => closed + 1);
+                }}
+              />
+            )}
 
           {/* The conversation's own shape: how the talking was distributed,
               where the subject turned, what was asked and how settled it came

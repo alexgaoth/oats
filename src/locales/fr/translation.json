@@ -2715,6 +2715,20 @@
       "replaceEllipsis": "Remplacer…",
       "replaceTitle": "Remplacer {{name}}",
       "replaceDescription": "Collez la nouvelle clé. Elle garde le nom de celle-ci et les fonctions qui l’utilisent."
+    },
+    "voiceQuestions": {
+      "title": "Qui a dit ça ?",
+      "guess": "Est-ce {{name}} ?",
+      "progress": "{{index}} sur {{count}}",
+      "no": "Non",
+      "yes": "Oui",
+      "someoneElse": "Quelqu'un d'autre",
+      "skip": "Passer",
+      "namePlaceholder": "Son nom",
+      "save": "Enregistrer",
+      "close": "Pas maintenant",
+      "done_one": "Barley reconnaîtra cette voix la prochaine fois.",
+      "done_other": "Barley reconnaîtra ces {{count}} voix la prochaine fois."
     }
   },
   "questionCard": {

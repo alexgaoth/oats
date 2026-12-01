@@ -2710,6 +2710,20 @@
       "replaceEllipsis": "替换…",
       "replaceTitle": "替换 {{name}}",
       "replaceDescription": "粘贴新密钥。它会保留这个密钥的名称和使用它的功能。"
+    },
+    "voiceQuestions": {
+      "title": "这句话是谁说的？",
+      "guess": "是{{name}}吗？",
+      "progress": "{{index}} / {{count}}",
+      "no": "不是",
+      "yes": "是",
+      "someoneElse": "其他人",
+      "skip": "跳过",
+      "namePlaceholder": "名字",
+      "save": "保存",
+      "close": "暂时不要",
+      "done_one": "下次 Barley 会认出这个声音。",
+      "done_other": "下次 Barley 会认出这 {{count}} 个声音。"
     }
   },
   "questionCard": {

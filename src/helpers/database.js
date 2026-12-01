@@ -100,6 +100,11 @@ const CONVERSATION_GROUP_SEEDS = [
 ];
 const CONVERSATION_GROUP_NAME_MAX = 40;
 
+/** A room voice as it is stored (`room_voices.embedding`): Float32 bytes. */
+function voiceFromBlob(blob) {
+  return new Float32Array(blob.buffer.slice(blob.byteOffset, blob.byteOffset + blob.byteLength));
+}
+
 /** A group name as it is stored: runs of whitespace made one space, ends trimmed. */
 function cleanGroupName(name) {
   return typeof name === "string" ? name.replace(/\s+/gu, " ").trim() : "";
@@ -665,6 +670,13 @@ class DatabaseManager {
           FOREIGN KEY (person_id) REFERENCES room_people(id) ON DELETE SET NULL
         )
       `);
+      // When the reader answered or skipped "Who said this?" about a voice
+      // (voiceQuestions.mjs): a voice is asked about once.
+      try {
+        this.db.exec("ALTER TABLE room_voices ADD COLUMN asked_at DATETIME");
+      } catch (err) {
+        if (!err.message.includes("duplicate column")) throw err;
+      }
       try {
         this.db.exec("DELETE FROM room_voices WHERE note_id NOT IN (SELECT id FROM notes)");
       } catch (error) {
@@ -3605,8 +3617,17 @@ class DatabaseManager {
       const trimmed = String(name ?? "").trim();
       let personId = null;
       if (trimmed) {
-        this.db.prepare("INSERT OR IGNORE INTO room_people (name) VALUES (?)").run(trimmed);
-        personId = this.db.prepare("SELECT id FROM room_people WHERE name = ?").get(trimmed).id;
+        // One person however the name is cased: "maya" typed into "Who said
+        // this?" is the Maya Barley knows, not a second person to learn apart.
+        const known = this.db
+          .prepare("SELECT id FROM room_people WHERE name = ? COLLATE NOCASE ORDER BY id LIMIT 1")
+          .get(trimmed);
+        personId =
+          known?.id ??
+          Number(
+            this.db.prepare("INSERT INTO room_people (name) VALUES (?)").run(trimmed)
+              .lastInsertRowid
+          );
       }
       this.db
         .prepare("UPDATE room_voices SET person_id = ? WHERE note_id = ? AND speaker_id = ?")
@@ -3620,10 +3641,12 @@ class DatabaseManager {
 
   /**
    * The people Barley knows by voice, for one model: each with every voice a
-   * reader named as them, newest first, at most `perPerson` each.
+   * reader named as them, newest first, at most `perPerson` each. With
+   * `exceptNoteId`, that conversation's own voices are left out, so it is
+   * never compared with itself.
    * @returns {Array<{ id: number, name: string, voices: Float32Array[] }>}
    */
-  getKnownRoomPeople(model, perPerson = 20) {
+  getKnownRoomPeople(model, perPerson = 20, exceptNoteId = null) {
     try {
       if (!this.db) return [];
       const rows = this.db
@@ -3632,28 +3655,82 @@ class DatabaseManager {
            FROM room_voices v
            JOIN room_people p ON p.id = v.person_id
            JOIN notes n ON n.id = v.note_id AND n.deleted_at IS NULL
-           WHERE v.model = ? ORDER BY v.rowid DESC`
+           WHERE v.model = ? AND v.note_id IS NOT ? ORDER BY v.rowid DESC`
         )
-        .all(model);
+        .all(model, exceptNoteId ?? null);
       const people = new Map();
       for (const row of rows) {
         const person = people.get(row.id) ?? { id: row.id, name: row.name, voices: [] };
-        if (person.voices.length < perPerson) {
-          person.voices.push(
-            new Float32Array(
-              row.embedding.buffer.slice(
-                row.embedding.byteOffset,
-                row.embedding.byteOffset + row.embedding.byteLength
-              )
-            )
-          );
-        }
+        if (person.voices.length < perPerson) person.voices.push(voiceFromBlob(row.embedding));
         people.set(row.id, person);
       }
       return [...people.values()];
     } catch (error) {
       debugLogger.error("Error reading known room voices", { error: error.message }, "database");
       return [];
+    }
+  }
+
+  /**
+   * The voices of a room conversation that "Who said this?" may ask about:
+   * kept by `model`, named by nobody, and not asked about before.
+   * @returns {Record<string, Float32Array>} by speaker (`speaker_N`)
+   */
+  getRoomVoicesToAsk(noteId, model) {
+    try {
+      if (!this.db) return {};
+      const rows = this.db
+        .prepare(
+          `SELECT speaker_id, embedding FROM room_voices
+           WHERE note_id = ? AND model = ? AND person_id IS NULL AND asked_at IS NULL`
+        )
+        .all(noteId, model);
+      return Object.fromEntries(rows.map((row) => [row.speaker_id, voiceFromBlob(row.embedding)]));
+    } catch (error) {
+      debugLogger.error(
+        "Error reading the room voices to ask about",
+        { error: error.message },
+        "database"
+      );
+      return {};
+    }
+  }
+
+  /**
+   * The reader answered or skipped "Who said this?" about a voice: it is not
+   * asked about again. False when the conversation kept no such voice.
+   */
+  markRoomVoiceAsked(noteId, speakerId) {
+    try {
+      if (!this.db) return false;
+      const result = this.db
+        .prepare(
+          "UPDATE room_voices SET asked_at = CURRENT_TIMESTAMP WHERE note_id = ? AND speaker_id = ?"
+        )
+        .run(noteId, speakerId);
+      return result.changes > 0;
+    } catch (error) {
+      debugLogger.error("Error marking a room voice asked", { error: error.message }, "database");
+      return false;
+    }
+  }
+
+  /**
+   * How many voices of a room conversation "Who said this?" asked about
+   * already, answered or skipped: a conversation is asked about a few voices
+   * in all, not a few each time it is opened.
+   */
+  countAskedRoomVoices(noteId) {
+    try {
+      if (!this.db) return 0;
+      return this.db
+        .prepare(
+          "SELECT COUNT(*) AS asked FROM room_voices WHERE note_id = ? AND asked_at IS NOT NULL"
+        )
+        .get(noteId).asked;
+    } catch (error) {
+      debugLogger.error("Error counting asked room voices", { error: error.message }, "database");
+      return 0;
     }
   }
 

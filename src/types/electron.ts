@@ -40,7 +40,6 @@ export interface ApiKeyChange {
   list?: unknown;
 }
 
-/** What the sidebar's footer reads from the main process (onDeviceStatus.js). */
 /**
  * Who spoke in a room conversation, after Stop (ipcHandlers.js,
  * runInRoomSpeakerPass): the turns, each person's voice, and who of the people
@@ -54,6 +53,22 @@ export interface ConversationSpeakersPayload {
   known?: Record<string, { id: number; name: string; similarity: number; sure: boolean }>;
 }
 
+/**
+ * The voices of a room conversation that "Who said this?" may ask about
+ * (main's "room-voice-questions"; voiceQuestions.mjs builds the questions):
+ * each with the known people most alike to it; how many of its voices were
+ * asked about already (answered or skipped); and every name Barley knows.
+ */
+export interface RoomVoiceQuestionsPayload {
+  voices: {
+    speaker: string;
+    candidates: { id: number; name: string; similarity: number }[];
+  }[];
+  asked: number;
+  names: string[];
+}
+
+/** What the sidebar's footer reads from the main process (onDeviceStatus.js). */
 export interface OnDeviceStatus {
   /** Requests that left this machine since launch (networkLedger.js). */
   requests: { outbound: number; since: number };
@@ -1892,6 +1907,10 @@ declare global {
         speakerId: string,
         name: string
       ) => Promise<{ success: boolean; kept: boolean }>;
+      /** The voices "Who said this?" may ask about in a room conversation. */
+      getRoomVoiceQuestions?: (noteId: number) => Promise<RoomVoiceQuestionsPayload>;
+      /** The reader answered or skipped the question about a voice. */
+      markRoomVoiceAsked?: (noteId: number, speakerId: string) => Promise<{ success: boolean }>;
       getSpeakerProfiles?: () => Promise<
         Array<{
           id: number;

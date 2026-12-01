@@ -2763,6 +2763,22 @@
       "replaceEllipsis": "Заменить…",
       "replaceTitle": "Заменить {{name}}",
       "replaceDescription": "Вставьте новый ключ. Он сохранит название этого ключа и функции, которые его используют."
+    },
+    "voiceQuestions": {
+      "title": "Кто это сказал?",
+      "guess": "Это {{name}}?",
+      "progress": "{{index}} из {{count}}",
+      "no": "Нет",
+      "yes": "Да",
+      "someoneElse": "Кто-то другой",
+      "skip": "Пропустить",
+      "namePlaceholder": "Имя",
+      "save": "Сохранить",
+      "close": "Не сейчас",
+      "done_one": "В следующий раз Barley узнает этот голос.",
+      "done_few": "В следующий раз Barley узнает эти {{count}} голоса.",
+      "done_many": "В следующий раз Barley узнает эти {{count}} голосов.",
+      "done_other": "В следующий раз Barley узнает эти {{count}} голоса."
     }
   },
   "questionCard": {

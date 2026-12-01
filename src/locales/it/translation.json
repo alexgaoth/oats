@@ -2715,6 +2715,20 @@
       "replaceEllipsis": "Sostituisci…",
       "replaceTitle": "Sostituisci {{name}}",
       "replaceDescription": "Incolla la nuova chiave. Mantiene il nome di questa chiave e le funzioni che la usano."
+    },
+    "voiceQuestions": {
+      "title": "Chi l'ha detto?",
+      "guess": "È {{name}}?",
+      "progress": "{{index}} di {{count}}",
+      "no": "No",
+      "yes": "Sì",
+      "someoneElse": "Qualcun altro",
+      "skip": "Salta",
+      "namePlaceholder": "Il suo nome",
+      "save": "Salva",
+      "close": "Non ora",
+      "done_one": "Barley riconoscerà questa voce la prossima volta.",
+      "done_other": "Barley riconoscerà queste {{count}} voci la prossima volta."
     }
   },
   "questionCard": {
