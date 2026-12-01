@@ -2694,6 +2694,20 @@
       "replaceEllipsis": "Substituir…",
       "replaceTitle": "Substituir {{name}}",
       "replaceDescription": "Cole a nova chave. Ela mantém o nome desta chave e os recursos que a usam."
+    },
+    "voiceQuestions": {
+      "title": "Quem disse isto?",
+      "guess": "É {{name}}?",
+      "progress": "{{index}} de {{count}}",
+      "no": "Não",
+      "yes": "Sim",
+      "someoneElse": "Outra pessoa",
+      "skip": "Pular",
+      "namePlaceholder": "Nome da pessoa",
+      "save": "Guardar",
+      "close": "Agora não",
+      "done_one": "O Barley vai reconhecer esta voz da próxima vez.",
+      "done_other": "O Barley vai reconhecer estas {{count}} vozes da próxima vez."
     }
   },
   "questionCard": {

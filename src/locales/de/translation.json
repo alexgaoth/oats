@@ -2694,6 +2694,20 @@
       "replaceEllipsis": "Ersetzen …",
       "replaceTitle": "{{name}} ersetzen",
       "replaceDescription": "Fügen Sie den neuen Schlüssel ein. Er behält den Namen dieses Schlüssels und die Funktionen, die ihn verwenden."
+    },
+    "voiceQuestions": {
+      "title": "Wer hat das gesagt?",
+      "guess": "Ist das {{name}}?",
+      "progress": "{{index}} von {{count}}",
+      "no": "Nein",
+      "yes": "Ja",
+      "someoneElse": "Jemand anderes",
+      "skip": "Überspringen",
+      "namePlaceholder": "Name der Person",
+      "save": "Speichern",
+      "close": "Nicht jetzt",
+      "done_one": "Barley erkennt diese Stimme beim nächsten Mal.",
+      "done_other": "Barley erkennt diese {{count}} Stimmen beim nächsten Mal."
     }
   },
   "questionCard": {

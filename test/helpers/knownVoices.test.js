@@ -1,10 +1,10 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 
-let knownVoices, KNOWN_VOICES;
+let knownVoices, rankPeople, KNOWN_VOICES;
 
 test.before(async () => {
-  ({ knownVoices, KNOWN_VOICES } = await import("../../src/helpers/knownVoices.mjs"));
+  ({ knownVoices, rankPeople, KNOWN_VOICES } = await import("../../src/helpers/knownVoices.mjs"));
 });
 
 const DIM = 8;
@@ -68,7 +68,10 @@ test("nothing known, nothing named; empty or missing voices are skipped", () => 
   assert.deepEqual(knownVoices({ speaker_00: axis(0) }, []), {});
   assert.deepEqual(knownVoices({}, [maya]), {});
   assert.deepEqual(knownVoices(null, null), {});
-  assert.deepEqual(knownVoices({ speaker_00: [] }, [maya, { id: 4, name: "", voices: [axis(0)] }]), {});
+  assert.deepEqual(
+    knownVoices({ speaker_00: [] }, [maya, { id: 4, name: "", voices: [axis(0)] }]),
+    {}
+  );
 });
 
 test("lengths do not matter, only directions", () => {
@@ -76,4 +79,27 @@ test("lengths do not matter, only directions", () => {
     { ...maya, voices: [axis(0).map((v) => v * 0.1)] },
   ]);
   assert.equal(out.speaker_00.similarity, 0.9);
+});
+
+test("rankPeople: everyone Barley knows by how alike their nearest voice is, the most alike first", () => {
+  const twoRooms = { id: 1, name: "Maya", voices: [axis(0), axis(2)] };
+  // 0.7 along Maya's second voice, the rest (0.714) along Theo's.
+  const ranked = rankPeople(near(2, 0.7, 1), [twoRooms, theo]);
+  assert.deepEqual(
+    ranked.map((r) => [r.name, r.similarity]),
+    [
+      ["Theo", 0.714],
+      ["Maya", 0.7],
+    ]
+  );
+});
+
+test("rankPeople: a person with no voice of this model is left out; no voice, nobody", () => {
+  const other = { id: 3, name: "Ines", voices: [Array.from({ length: 4 }, () => 0.5)] };
+  assert.deepEqual(
+    rankPeople(axis(0), [maya, other]).map((r) => r.name),
+    ["Maya"]
+  );
+  assert.deepEqual(rankPeople([], [maya]), []);
+  assert.deepEqual(rankPeople(null, [maya]), []);
 });

@@ -41,6 +41,48 @@ function dot(a, b) {
   return sum;
 }
 
+const round = (similarity) => Math.round(similarity * 1000) / 1000;
+
+/** The people Barley knows, ready to compare: each voice as a unit vector. */
+function prepare(people) {
+  return (Array.isArray(people) ? people : [])
+    .filter((p) => p && p.name && Array.isArray(p.voices) && p.voices.length)
+    .map((p) => ({ id: p.id, name: p.name, voices: p.voices.filter((v) => v?.length).map(unit) }));
+}
+
+/** Each person and how alike they are to the unit voice `v`, the most alike first. */
+function rank(v, known) {
+  return known
+    .map((person) => ({
+      person,
+      // A person's score is their nearest voice of the same model (length).
+      similarity: Math.max(
+        -1,
+        ...person.voices.filter((p) => p.length === v.length).map((p) => dot(v, p))
+      ),
+    }))
+    .sort((a, b) => b.similarity - a.similarity);
+}
+
+/**
+ * Every person Barley knows, by how alike their nearest voice is to `voice`,
+ * the most alike first: the names "Who said this?" may offer
+ * (voiceQuestions.mjs). A person with no voice of this model is left out.
+ * @param {ArrayLike<number>} voice
+ * @param {Array<{ id: number, name: string, voices: ArrayLike<number>[] }>} people
+ * @returns {Array<{ id: number, name: string, similarity: number }>}
+ */
+export function rankPeople(voice, people) {
+  if (!voice || !voice.length) return [];
+  return rank(unit(voice), prepare(people))
+    .filter((r) => r.similarity > -1)
+    .map(({ person, similarity }) => ({
+      id: person.id,
+      name: person.name,
+      similarity: round(similarity),
+    }));
+}
+
 /**
  * Who each voice of a conversation is, among the people Barley knows.
  * @param {Record<string, ArrayLike<number>>} voices the conversation's voices, by speaker
@@ -51,24 +93,12 @@ function dot(a, b) {
  */
 export function knownVoices(voices, people, options = {}) {
   const o = { ...KNOWN_VOICES, ...options };
-  const known = (Array.isArray(people) ? people : [])
-    .filter((p) => p && p.name && Array.isArray(p.voices) && p.voices.length)
-    .map((p) => ({ id: p.id, name: p.name, voices: p.voices.filter((v) => v?.length).map(unit) }));
+  const known = prepare(people);
   const scores = new Map();
   const pairs = [];
   for (const [speaker, voice] of Object.entries(voices ?? {})) {
     if (!voice || !voice.length) continue;
-    const v = unit(voice);
-    const ranked = known
-      .map((person) => ({
-        person,
-        // A person's score is their nearest voice of the same model (length).
-        similarity: Math.max(
-          -1,
-          ...person.voices.filter((p) => p.length === v.length).map((p) => dot(v, p))
-        ),
-      }))
-      .sort((a, b) => b.similarity - a.similarity);
+    const ranked = rank(unit(voice), known);
     scores.set(speaker, ranked);
     for (const r of ranked) if (r.similarity >= o.ASK) pairs.push({ speaker, ...r });
   }
@@ -82,7 +112,7 @@ export function knownVoices(voices, people, options = {}) {
     out[speaker] = {
       id: person.id,
       name: person.name,
-      similarity: Math.round(similarity * 1000) / 1000,
+      similarity: round(similarity),
       sure: similarity >= o.SURE && similarity - next >= o.MARGIN,
     };
   }
