@@ -21,7 +21,7 @@ test("the site's script is built from the current sources", async () => {
 test("the download buttons use the names the release job publishes", () => {
   const download = fs.readFileSync(path.join(SITE, "src/download.js"), "utf8");
   const workflow = fs.readFileSync(path.join(ROOT, ".github/workflows/build-and-notarize.yml"), "utf8");
-  for (const name of ["Oats-arm64.dmg", "Oats-x64.dmg"]) {
+  for (const name of ["Barley-arm64.dmg", "Barley-x64.dmg"]) {
     assert.match(download, new RegExp(`/latest/download/${name.replace(".", "\\.")}`));
     assert.match(workflow, new RegExp(`\\b${name.replace(".", "\\.")}\\b`), `the release job publishes ${name}`);
   }
@@ -117,4 +117,21 @@ test("the page loads nothing from other sites", () => {
   }
   const css = fs.readFileSync(path.join(SITE, "assets/site.css"), "utf8");
   assert.doesNotMatch(css, /url\(["']?https?:/);
+});
+
+// The site moved to barley.alexgaoth.com with the name (2026-11-28). Search
+// engines and link previews read these, so they must all name one address.
+test("the page, the sitemap and robots.txt name barley.alexgaoth.com", () => {
+  const site = "https://barley.alexgaoth.com/";
+  // Exact text, not a pattern built from the address: a "." in a pattern
+  // would let a look-alike host pass.
+  const has = (text, wanted) => assert.ok(text.includes(wanted), `missing: ${wanted}`);
+  has(HTML, `<link rel="canonical" href="${site}" />`);
+  has(HTML, `<meta property="og:url" content="${site}" />`);
+  has(HTML, `<meta property="og:image" content="${site}assets/og.png" />`);
+  has(fs.readFileSync(path.join(SITE, "sitemap.xml"), "utf8"), `<loc>${site}</loc>`);
+  has(fs.readFileSync(path.join(SITE, "robots.txt"), "utf8"), `Sitemap: ${site}sitemap.xml`);
+  for (const file of ["index.html", "404.html", "sitemap.xml", "robots.txt"]) {
+    assert.doesNotMatch(fs.readFileSync(path.join(SITE, file), "utf8"), /oats\.alexgaoth\.com|oats-mac\.vercel\.app/, file);
+  }
 });
