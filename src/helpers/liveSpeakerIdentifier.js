@@ -26,8 +26,18 @@ const SPEECH_CHUNKS_MAX_SAMPLES = MAX_EMBEDDING_SAMPLES * 4;
 const SPEECH_THRESHOLD = 0.15;
 const SILENCE_THRESHOLD = 0.08;
 const SILENCE_WINDOWS_TO_END = 24;
+// A stored, named profile must be matched strictly: a wrong name is worse
+// than none.
 const MATCH_THRESHOLD = 0.65;
 const MATCH_MARGIN = 0.03;
+// Voices within this call. Measured on two real calls over system audio
+// (2026-12-01): one person's clips scored 0.53-0.76 against each other, two
+// different people 0.17-0.46. At 0.65 one person was split into six.
+const LIVE_MATCH_THRESHOLD = 0.5;
+// A new person is made only from a whole turn this long that matches nobody.
+// The splits came from 1.6 s clips and from one-clip clusters.
+const MIN_NEW_SPEAKER_SECONDS = 3;
+const MIN_NEW_SPEAKER_SAMPLES = Math.round(SAMPLE_RATE * MIN_NEW_SPEAKER_SECONDS);
 const LIVE_WINDOW_PADDING_SECONDS = 0.75;
 const DEFAULT_VAD_STATE_SHAPE = [2, 1, 64];
 
@@ -242,7 +252,7 @@ class LiveSpeakerIdentifier {
         if (removed.has(speakers[j][0])) continue;
 
         const similarity = speakerEmbeddings.cosineSimilarity(speakers[i][1], speakers[j][1]);
-        if (similarity < MATCH_THRESHOLD) continue;
+        if (similarity < LIVE_MATCH_THRESHOLD) continue;
 
         const countI = this.transientCounts.get(speakers[i][0]) || 1;
         const countJ = this.transientCounts.get(speakers[j][0]) || 1;
@@ -550,13 +560,20 @@ class LiveSpeakerIdentifier {
       return;
     }
 
-    const resolved = this._resolveSpeakerForEmbedding(embedding, { updateCentroid: false });
+    // Mid-turn, from a short clip: provisional. It may name a voice already
+    // heard, never make a new one, and the turn is decided again when it ends.
+    const resolved = this._resolveSpeakerForEmbedding(embedding, {
+      updateCentroid: false,
+      mayCreate: false,
+    });
     if (!resolved?.speakerId) {
       return;
     }
 
-    this.currentSegmentSpeakerId = resolved.speakerId;
-    this.currentSegmentSpeakerName = resolved.displayName || null;
+    if (resolved.matched) {
+      this.currentSegmentSpeakerId = resolved.speakerId;
+      this.currentSegmentSpeakerName = resolved.displayName || null;
+    }
     this.lastLiveIdentificationSample = this.segmentEndSample;
 
     if (!this.enabled) return;
@@ -586,7 +603,12 @@ class LiveSpeakerIdentifier {
       return;
     }
 
-    const resolved = this._resolveSpeakerForEmbedding(embedding, { updateCentroid: true });
+    const resolved = this._resolveSpeakerForEmbedding(embedding, {
+      updateCentroid: true,
+      // The first voice is made from any whole turn; after that, a new one
+      // needs a turn long enough to be sure it is new.
+      mayCreate: samples.length >= MIN_NEW_SPEAKER_SAMPLES || this.transientEmbeddings.size === 0,
+    });
     if (!resolved?.speakerId) {
       return;
     }
@@ -628,10 +650,10 @@ class LiveSpeakerIdentifier {
       }
     }
 
-    return bestSimilarity >= MATCH_THRESHOLD &&
-      bestSimilarity - secondBestSimilarity >= MATCH_MARGIN
-      ? bestSpeakerId
-      : null;
+    // No margin here: two clusters both close to a clip are one voice split
+    // in two, and refusing both made a third.
+    void secondBestSimilarity;
+    return bestSimilarity >= LIVE_MATCH_THRESHOLD ? bestSpeakerId : null;
   }
 
   _findStoredProfileMatch(embedding) {
@@ -677,7 +699,7 @@ class LiveSpeakerIdentifier {
   }
 
   _resolveSpeakerForEmbedding(embedding, options = {}) {
-    const { updateCentroid = false } = options;
+    const { updateCentroid = false, mayCreate = true } = options;
 
     let speakerId = this.currentSegmentSpeakerId || this._findTransientMatch(embedding);
     let displayName = this.currentSegmentSpeakerName || null;
@@ -689,7 +711,20 @@ class LiveSpeakerIdentifier {
 
       return {
         speakerId,
+        matched: true,
         displayName: displayName || this.transientDisplayNames.get(speakerId) || null,
+      };
+    }
+
+    // Too little to make somebody new from: the nearest voice already heard,
+    // without moving its centroid toward evidence this thin.
+    if (!mayCreate) {
+      if (this.transientEmbeddings.size === 0) return null;
+      const nearest = this._findNearestTransient(embedding);
+      return {
+        speakerId: nearest,
+        matched: false,
+        displayName: this.transientDisplayNames.get(nearest) || null,
       };
     }
 

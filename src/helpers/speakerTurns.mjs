@@ -151,6 +151,11 @@ export function speakerLabelKind(segment) {
   const name = typeof segment.speakerName === "string" ? segment.speakerName.trim() : "";
   if (name && !segment.speakerIsPlaceholder) return { kind: "name", name };
   const n = speakerNumber(segment.speaker);
+  // The call route (the other side of a call, `source: "system"`) numbers its
+  // voices from speaker_0; everything Barley numbers itself starts at
+  // speaker_1. Read as a count, speaker_0 was no number at all, and every
+  // voice on the call was called "Room".
+  if (n != null && segment.source === "system") return { kind: "number", n: n + 1 };
   if (n) return { kind: "number", n };
   if (segment.speaker === "room") return null;
   return { kind: segment.source === "mic" ? "you" : "room" };

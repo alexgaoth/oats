@@ -77,6 +77,7 @@ import {
   applyConversationSpeakers,
   sittingLoudness,
 } from "../stores/meetingRecordingStore";
+import { MAX_SPEAKER_COUNT } from "../constants/speakerDetection.json";
 import {
   useSettingsStore,
   type ConversationDetail,
@@ -731,6 +732,16 @@ function ConversationSurface() {
     // an immediate no-op rather than a second intelligence run.
   }, [recording, transcribing, recordingNoteId, transcript, t]);
 
+  // The room alone, or the room and what this computer plays (the other side
+  // of a call). Read on the press, so a change in Settings applies to the next
+  // recording, never to one already running.
+  const conversationRecordingMode = () =>
+    useSettingsStore.getState().conversationSystemAudio
+      ? // A call has no invite here to say how many are on it, so the voices
+        // on the other side are told apart up to the most Barley can follow.
+        { mode: "online" as const, expectedCount: MAX_SPEAKER_COUNT, speakerCountKnown: false }
+      : { mode: "in_room" as const };
+
   const startFresh = async () => {
     setStarting(true);
     startingRef.current = true;
@@ -744,7 +755,7 @@ function ConversationSurface() {
         noteId: result.note.id,
         noteTitle: result.note.title,
         folderId: null,
-        mode: "in_room",
+        ...conversationRecordingMode(),
       });
     } finally {
       setStarting(false);
@@ -764,7 +775,7 @@ function ConversationSurface() {
         noteId: note.id,
         noteTitle: note.title,
         folderId: note.folder_id ?? null,
-        mode: "in_room",
+        ...conversationRecordingMode(),
         seedSegments: parseSegments(note.transcript),
         seedMoments: note.conversation_marks,
         seedLoudness: note.conversation_loudness ?? null,
