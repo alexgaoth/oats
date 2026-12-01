@@ -281,6 +281,9 @@ function downloadFile(url, dest, retryCount = 0) {
 
       activeRequest = https.get(currentUrl, (response) => {
         if ([301, 302, 303, 307, 308].includes(response.statusCode)) {
+          // Drain the redirect body: on Node 24 the global agent keeps sockets
+          // alive, and an unread response holds its socket (and the process) open.
+          response.resume();
           const location = response.headers.location;
           if (!location) {
             cleanup();
@@ -295,6 +298,7 @@ function downloadFile(url, dest, retryCount = 0) {
         }
 
         if (response.statusCode !== 200) {
+          response.resume();
           cleanup();
           reject(new Error(`HTTP ${response.statusCode}`));
           return;
