@@ -163,6 +163,9 @@ interface MeetingRecordingState {
   lastSoundAt: number | null;
   /** When a turn was last finalized — not the same as when sound arrived. */
   lastSegmentAt: number | null;
+  /** When the other side of a call (system audio) last gave a line. While it
+   *  talks, a quiet microphone is somebody listening, not a dead microphone. */
+  lastCallSpeechAt: number | null;
   /**
    * In a room recorded locally: a segment is open, so somebody is saying
    * something not yet read (`helpers/segmentActivity.mjs`). From the
@@ -632,6 +635,7 @@ export const useMeetingRecordingStore = create<MeetingRecordingState>()(() => ({
   micSilentSince: null,
   lastSoundAt: null,
   lastSegmentAt: null,
+  lastCallSpeechAt: null,
   segmentOpen: false,
   segmentsPending: 0,
   checkpointFailedSince: null,
@@ -994,6 +998,7 @@ function startTranscriptCheckpoints(noteId: number | null) {
     checkpointedSegments: 0,
     lastCheckpointAt: null,
     lastSegmentAt: null,
+    lastCallSpeechAt: null,
     lastSoundAt: null,
   });
 }
@@ -1451,6 +1456,9 @@ export interface StartRecordingArgs {
   seedLoudness?: string | null;
   diarizationEnabled?: boolean | null;
   expectedCount?: number | null;
+  /** False when nobody said how many are on the call: `expectedCount` is then
+   *  only a ceiling, and after Finish the voices are counted, not forced. */
+  speakerCountKnown?: boolean;
   mode?: ConversationRecordingMode;
 }
 
@@ -1699,6 +1707,26 @@ export async function startRecording(args: StartRecordingArgs): Promise<void> {
 
   try {
     const startTime = performance.now();
+    // A count the caller chose reaches main before the start, not after it:
+    // main fixes the call route's speaker cap when the recording starts, and
+    // without a count it assumes a one-on-one, so every other voice on a call
+    // became one speaker. (The stepper's debounced push only covers changes
+    // made while recording.)
+    if (recordingMode === "online" && args.expectedCount != null) {
+      await (
+        window.electronAPI as unknown as {
+          setMeetingSessionSpeakerConfig?: (config: {
+            enabled: boolean;
+            expectedCount: number;
+            countKnown: boolean;
+          }) => Promise<unknown>;
+        }
+      )?.setMeetingSessionSpeakerConfig?.({
+        enabled: initialEnabled,
+        expectedCount: initialCount,
+        countKnown: args.speakerCountKnown !== false,
+      });
+    }
     const initialSystemAudioAccess =
       (await systemAudioAccessPromise) ?? getFallbackSystemAudioAccess();
     const { initialSystemAudioStrategy, initialDisplayCaptureStrategy, systemCapturePromise } =
@@ -1953,7 +1981,10 @@ export async function startRecording(args: StartRecordingArgs): Promise<void> {
         trackConversationTopic(seg);
         // When a turn last landed, which is what tells a stalled backend apart
         // from a quiet room: the microphone level cannot distinguish them.
-        useMeetingRecordingStore.setState({ lastSegmentAt: Date.now() });
+        useMeetingRecordingStore.setState({
+          lastSegmentAt: Date.now(),
+          ...(data.source === "system" ? { lastCallSpeechAt: Date.now() } : {}),
+        });
         // The transcript just grew, so persist it. This is what bounds how much
         // of a conversation a crash can take with it.
         scheduleTranscriptCheckpoint();

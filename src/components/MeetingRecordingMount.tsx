@@ -20,6 +20,17 @@ const SILENCE_FLOOR = 0.004;
 // genuine pause in conversation never trips it.
 const SILENCE_GRACE_MS = 30_000;
 
+/** The call's own audio gave a line within the grace period (Date.now: the
+ *  store's clock is the wall clock, never the rAF one). */
+function callSpeaking(): boolean {
+  const { recordingMode, lastCallSpeechAt } = useMeetingRecordingStore.getState();
+  return (
+    recordingMode === "online" &&
+    lastCallSpeechAt !== null &&
+    Date.now() - lastCallSpeechAt < SILENCE_GRACE_MS
+  );
+}
+
 export default function MeetingRecordingMount(): null {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -109,6 +120,14 @@ export default function MeetingRecordingMount(): null {
             // would simply never have fired.
             useMeetingRecordingStore.setState({ lastSoundAt: Date.now() });
           }
+          if (useMeetingRecordingStore.getState().micSilentSince !== null) {
+            useMeetingRecordingStore.setState({ micSilentSince: null });
+          }
+        } else if (callSpeaking()) {
+          // On a call, the other side talking while the microphone is flat is
+          // somebody listening. The warning is for a microphone that is muted or
+          // taken; it would otherwise cry wolf through every call, and a warning
+          // that cries wolf gets a healthy recording stopped.
           if (useMeetingRecordingStore.getState().micSilentSince !== null) {
             useMeetingRecordingStore.setState({ micSilentSince: null });
           }

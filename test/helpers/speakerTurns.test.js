@@ -123,12 +123,38 @@ test("a segment's speaker is a name, a number, a side of a call, or nothing", as
   assert.deepEqual(speakerLabelKind({ source: "system" }), { kind: "room" });
 });
 
+test("the other side of a call counts its voices from one, like every other speaker", async () => {
+  const { speakerLabelKind } = await import("../../src/helpers/speakerTurns.mjs");
+  // The call route numbers from speaker_0; it once read as no number, "Room".
+  assert.deepEqual(
+    speakerLabelKind({ source: "system", speaker: "speaker_0", speakerIsPlaceholder: true }),
+    { kind: "number", n: 1 }
+  );
+  assert.deepEqual(
+    speakerLabelKind({ source: "system", speaker: "speaker_2", speakerIsPlaceholder: true }),
+    { kind: "number", n: 3 }
+  );
+  // Speakers Barley numbers itself (a room, after Stop) keep their numbers.
+  assert.deepEqual(
+    speakerLabelKind({ source: "mic", speaker: "speaker_1", speakerIsPlaceholder: true }),
+    { kind: "number", n: 1 }
+  );
+  // A named voice on a call is its name, whatever its number.
+  assert.deepEqual(
+    speakerLabelKind({ source: "system", speaker: "speaker_0", speakerName: "Priya" }),
+    { kind: "name", name: "Priya" }
+  );
+});
+
 test("each turn's speaker says which speaker_N it became, so what came with it can follow", () => {
   const { renamed, speakers } = assignSpeakers(
     [seg("a", 0, 4000), seg("b", 4500, 9000), seg("c", 9500, 12000)],
     [turn(0, 4.2, "speaker_01"), turn(4.4, 9.2, "speaker_00"), turn(9.3, 12, "speaker_01")]
   );
-  assert.deepEqual(Object.fromEntries(renamed), { speaker_01: "speaker_1", speaker_00: "speaker_2" });
+  assert.deepEqual(Object.fromEntries(renamed), {
+    speaker_01: "speaker_1",
+    speaker_00: "speaker_2",
+  });
   assert.deepEqual(speakers, [...renamed.values()]);
   assert.deepEqual(assignSpeakers([seg("a", 0, 1000)], []).renamed, new Map());
 });

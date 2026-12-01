@@ -261,6 +261,8 @@ export default function SettingsPage({
   const { checkWhisperInstallation } = useWhisper();
   const permissionsHook = usePermissions(showAlertDialog);
   const systemAudio = useSystemAudioPermission();
+  const conversationSystemAudio = useSettingsStore((s) => s.conversationSystemAudio);
+  const setConversationSystemAudio = useSettingsStore((s) => s.setConversationSystemAudio);
   useClipboard(showAlertDialog);
   const [audioStorageUsage, setAudioStorageUsage] = useState<{
     fileCount: number;
@@ -901,6 +903,38 @@ export default function SettingsPage({
                       }
                     />
                   </SettingsRow>
+                </SettingsPanelRow>
+                <SettingsPanelRow>
+                  <SettingsRow
+                    label={t("oats.settings.systemAudio.label")}
+                    description={t("oats.settings.systemAudio.description")}
+                  >
+                    <Toggle
+                      checked={conversationSystemAudio}
+                      disabled={systemAudio.mode === "unsupported" && !conversationSystemAudio}
+                      onChange={(value) => {
+                        setConversationSystemAudio(value);
+                        // Ask now, in Settings, rather than at the first call:
+                        // a prompt that interrupts Record costs the opening.
+                        if (value && !systemAudio.granted) void systemAudio.request();
+                      }}
+                    />
+                  </SettingsRow>
+                  {/* Said here and not at Record: until it is allowed, a
+                      recording is the microphone alone, and nothing else
+                      would say so. */}
+                  {conversationSystemAudio &&
+                    systemAudio.mode !== "unsupported" &&
+                    !systemAudio.granted && (
+                      <div className="mt-2 flex items-center justify-between gap-3">
+                        <p className="text-xs text-muted-foreground">
+                          {t("oats.settings.systemAudio.notAllowed")}
+                        </p>
+                        <Button size="sm" variant="outline" onClick={systemAudio.openSettings}>
+                          {t("oats.settings.systemAudio.allow")}
+                        </Button>
+                      </div>
+                    )}
                 </SettingsPanelRow>
               </SettingsPanel>
             </div>

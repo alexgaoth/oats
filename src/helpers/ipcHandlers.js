@@ -8146,7 +8146,10 @@ class IPCHandlers {
             Number(payload?.expectedCount) || DEFAULT_EXPECTED_SPEAKER_COUNT
           )
         );
-        this.activeMeetingSpeakerConfig = { enabled, expectedCount };
+        // `countKnown: false`: the count is a ceiling, not a fact (Barley has
+        // no invite to read it from), so the pass after Finish counts.
+        const countKnown = payload?.countKnown !== false;
+        this.activeMeetingSpeakerConfig = { enabled, expectedCount, countKnown };
         liveSpeakerIdentifier.setEnabled(enabled);
         // Live identification only labels other speakers (the mic track is "you"),
         // so cap at expectedCount - 1 to match resolveSessionMaxSpeakers().
@@ -8661,6 +8664,12 @@ class IPCHandlers {
   }
 
   _resolveSpeakerExpectation({ sessionConfig, noteId, observedSpeakerIds }) {
+    // Nobody said how many: the whole call is clustered by its own threshold,
+    // up to the most Barley follows. Passing the ceiling as the count forced
+    // seven people onto a call of two.
+    if (sessionConfig?.countKnown === false) {
+      return { numSpeakers: -1, cap: Math.max(1, MAX_SPEAKER_COUNT - 1) };
+    }
     if (sessionConfig?.expectedCount) {
       const total = Math.min(sessionConfig.expectedCount, MAX_SPEAKER_COUNT);
       const numSpeakers = Math.max(1, total - 1);
