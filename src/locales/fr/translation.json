@@ -1531,6 +1531,23 @@
         "keyCreatedTitle": "Clé API créée",
         "keyCreatedDescription": "Copiez cette clé maintenant — vous ne pourrez plus la voir."
       }
+    },
+    "people": {
+      "title": "Personnes que Barley connaît",
+      "description": "Barley apprend une voix quand vous la nommez dans une conversation dans la pièce. Il garde environ 200 nombres par personne et par conversation, jamais d’audio, et seulement sur ce Mac.",
+      "heard_one": "{{count}} conversation · dernière fois {{date}}",
+      "heard_other": "{{count}} conversations · dernière fois {{date}}",
+      "forget": "Oublier",
+      "forgetLabel": "Oublier {{name}}",
+      "forgetTitle": "Oublier {{name}} ?",
+      "forgetDescription": "Barley supprime les voix qu’il a apprises pour {{name}} et ne reconnaîtra plus cette personne dans les nouvelles conversations. Cette action est irréversible. Les conversations gardent les noms qu’elles affichent.",
+      "forgetAll": "Oublier tout le monde",
+      "forgetAllTitle": "Oublier tout le monde ?",
+      "forgetAllDescription_one": "Barley supprime les voix qu’il a apprises pour {{count}} personne et ne la reconnaîtra plus dans les nouvelles conversations. Cette action est irréversible. Les conversations gardent les noms qu’elles affichent.",
+      "forgetAllDescription_other": "Barley supprime les voix qu’il a apprises pour les {{count}} personnes et ne les reconnaîtra plus dans les nouvelles conversations. Cette action est irréversible. Les conversations gardent les noms qu’elles affichent.",
+      "empty": "Personne pour l’instant. Nommez une voix dans une conversation dans la pièce, ou répondez à « Qui a dit ça ? » après une conversation.",
+      "listFailed": "Barley n’a pas pu lire les personnes qu’il connaît. Quittez cette page et rouvrez-la.",
+      "forgetFailed": "Barley n’a pas pu oublier ces voix. Réessayez."
     }
   },
   "models": {
@@ -2357,6 +2374,10 @@
         "recording": {
           "title": "Enregistrement",
           "description": "Le micro, la langue et les cartes de questions pendant une conversation."
+        },
+        "people": {
+          "title": "Personnes",
+          "description": "Qui Barley reconnaît à la voix, et comment le lui faire oublier."
         },
         "dictation": {
           "title": "Dictée",

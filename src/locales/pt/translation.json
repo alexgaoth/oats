@@ -1531,6 +1531,23 @@
         "keyCreatedTitle": "Clave API creada",
         "keyCreatedDescription": "Copia esta clave ahora — no podrás verla de nuevo."
       }
+    },
+    "people": {
+      "title": "Pessoas que o Barley conhece",
+      "description": "O Barley aprende uma voz quando lhe dá um nome numa conversa na sala. Guarda cerca de 200 números por pessoa em cada conversa, nunca áudio, e só neste Mac.",
+      "heard_one": "{{count}} conversa · última vez {{date}}",
+      "heard_other": "{{count}} conversas · última vez {{date}}",
+      "forget": "Esquecer",
+      "forgetLabel": "Esquecer {{name}}",
+      "forgetTitle": "Esquecer {{name}}?",
+      "forgetDescription": "O Barley apaga as vozes que aprendeu de {{name}} e deixa de reconhecer esta pessoa em conversas novas. Isso não pode ser desfeito. As conversas mantêm os nomes que mostram.",
+      "forgetAll": "Esquecer todos",
+      "forgetAllTitle": "Esquecer todos?",
+      "forgetAllDescription_one": "O Barley apaga as vozes que aprendeu de {{count}} pessoa e deixa de a reconhecer em conversas novas. Isso não pode ser desfeito. As conversas mantêm os nomes que mostram.",
+      "forgetAllDescription_other": "O Barley apaga as vozes que aprendeu das {{count}} pessoas e deixa de as reconhecer em conversas novas. Isso não pode ser desfeito. As conversas mantêm os nomes que mostram.",
+      "empty": "Ainda ninguém. Dê um nome a uma voz numa conversa na sala, ou responda a “Quem disse isto?” depois de uma conversa.",
+      "listFailed": "O Barley não conseguiu ler as pessoas que conhece. Saia desta página e abra-a de novo.",
+      "forgetFailed": "O Barley não conseguiu esquecer estas vozes. Tente de novo."
     }
   },
   "models": {
@@ -2357,6 +2374,10 @@
         "recording": {
           "title": "Gravação",
           "description": "O microfone, o idioma e os cartões de perguntas durante uma conversa."
+        },
+        "people": {
+          "title": "Pessoas",
+          "description": "Quem o Barley reconhece pela voz, e como fazê-lo esquecer."
         },
         "dictation": {
           "title": "Ditado",

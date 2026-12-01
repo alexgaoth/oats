@@ -322,6 +322,27 @@ const SHOTS = [
     script: "await demo.untilSeconds(563)",
   },
   { name: "field-settings", query: "field=1", script: "await oatsDemo.settings('general')" },
+  // Settings › People (src/components/settings/PeopleSettings.tsx): the people
+  // a reader named, Forget's question, and nobody yet (`people=none`).
+  {
+    name: "settings-people",
+    query: "",
+    script:
+      "await oatsDemo.settings('people'); await demo.until(() => document.querySelector('[data-forget-person]'))",
+  },
+  {
+    name: "settings-people-forget",
+    query: "",
+    script:
+      "await oatsDemo.settings('people'); await demo.until(() => document.querySelector('[data-forget-person]'));" +
+      " document.querySelector('[data-forget-person]').click(); await demo.until(() => document.querySelector('[role=dialog]')); await demo.wait(400)",
+  },
+  {
+    name: "settings-people-empty",
+    query: "people=none",
+    script:
+      "await oatsDemo.settings('people'); await demo.until(() => /Nobody yet/.test(document.body.innerText))",
+  },
   {
     name: "speech-settings-chosen",
     query: "tier=ready&chosen=small",

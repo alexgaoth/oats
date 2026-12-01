@@ -1526,6 +1526,23 @@
         "keyCreatedTitle": "Clave API creada",
         "keyCreatedDescription": "Copia esta clave ahora — no podrás verla de nuevo."
       }
+    },
+    "people": {
+      "title": "Barley 認識的人",
+      "description": "當你在房間對話中為某個聲音命名時，Barley 會記住這個聲音。每次對話中每個人只保存約 200 個數字，從不保存音訊，而且只保存在這台 Mac 上。",
+      "heard_one": "{{count}} 次對話 · 最近一次 {{date}}",
+      "heard_other": "{{count}} 次對話 · 最近一次 {{date}}",
+      "forget": "忘記",
+      "forgetLabel": "忘記 {{name}}",
+      "forgetTitle": "忘記 {{name}}？",
+      "forgetDescription": "Barley 會刪除它為 {{name}} 學到的聲音，在新的對話中不再認出這個人。此動作無法復原。對話中顯示的名字會保留。",
+      "forgetAll": "忘記所有人",
+      "forgetAllTitle": "忘記所有人？",
+      "forgetAllDescription_one": "Barley 會刪除它為 {{count}} 個人學到的聲音，在新的對話中不再認出他們。此動作無法復原。對話中顯示的名字會保留。",
+      "forgetAllDescription_other": "Barley 會刪除它為全部 {{count}} 個人學到的聲音，在新的對話中不再認出他們。此動作無法復原。對話中顯示的名字會保留。",
+      "empty": "還沒有人。在房間對話中為一個聲音命名，或在對話結束後回答「這句話是誰說的？」。",
+      "listFailed": "Barley 無法讀取它認識的人。請離開此頁面後重新開啟。",
+      "forgetFailed": "Barley 無法忘記這些聲音。請再試一次。"
     }
   },
   "models": {
@@ -2352,6 +2369,10 @@
         "recording": {
           "title": "錄音",
           "description": "對話時的麥克風、語言與問題卡片。"
+        },
+        "people": {
+          "title": "人物",
+          "description": "Barley 能憑聲音認出的人，以及如何讓它忘記。"
         },
         "dictation": {
           "title": "聽寫",

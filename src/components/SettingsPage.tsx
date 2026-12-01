@@ -59,6 +59,7 @@ import { SegmentedControl } from "./ui/segmented";
 import type { SettingsPageId } from "./settings/settingsPages";
 import { SettingsSection } from "./settings/SettingsKit";
 import { ModelsPage } from "./settings/ModelsPage";
+import { PeopleSettings } from "./settings/PeopleSettings";
 import {
   ContextCheckSettings,
   ConversationShortcutRow,
@@ -909,6 +910,9 @@ export default function SettingsPage({
             <TopicSettings />
           </div>
         );
+
+      case "people":
+        return <PeopleSettings />;
 
       case "dictation":
         return (

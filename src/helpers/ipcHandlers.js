@@ -8322,6 +8322,34 @@ class IPCHandlers {
       }
     );
 
+    // Settings › People: the people Barley knows by voice, and forgetting one
+    // or everyone. Forgetting deletes their voices, not only the names.
+    ipcMain.handle("list-room-people", async () => {
+      try {
+        return { success: true, people: this.databaseManager.listRoomPeople() };
+      } catch (error) {
+        return { success: false, error: error.message, people: [] };
+      }
+    });
+
+    ipcMain.handle("forget-room-person", async (_event, personId) => {
+      const id = Number(personId);
+      if (!Number.isInteger(id) || id <= 0) return { success: false, error: "Not a person" };
+      try {
+        return { success: true, forgotten: this.databaseManager.forgetRoomPerson(id) };
+      } catch (error) {
+        return { success: false, error: error.message };
+      }
+    });
+
+    ipcMain.handle("forget-all-room-people", async () => {
+      try {
+        return { success: true, forgotten: this.databaseManager.forgetAllRoomPeople() };
+      } catch (error) {
+        return { success: false, error: error.message };
+      }
+    });
+
     // A room conversation's voices, under the numbers the reader sees
     // (applyConversationSpeakers), kept so that naming one teaches Barley.
     ipcMain.handle("save-room-voices", async (_event, noteId, voices) => {

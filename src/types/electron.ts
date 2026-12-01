@@ -23,6 +23,16 @@ export type SelfHostedType = "openai-compatible" | "lan";
 
 export type TranscriptionStatus = "completed" | "failed" | "pending" | "discarded";
 
+/** A person Barley knows by voice (database.js, listRoomPeople), for Settings › People. */
+export interface RoomPerson {
+  id: number;
+  name: string;
+  /** Live conversations that hold a voice named as them. */
+  conversations: number;
+  /** When the newest of those was recorded: a database timestamp (dbTime.mjs). */
+  lastHeardAt: string;
+}
+
 /** What a change of the saved keys answers (environment.js): the keys after it, or as they still are. */
 export interface ApiKeyChange {
   ok: boolean;
@@ -1874,6 +1884,18 @@ declare global {
         profileId?: number | null
       ) => Promise<{ success: boolean; profileId: number | null }>;
       removeSpeakerMapping?: (noteId: number, speakerId: string) => Promise<{ success: boolean }>;
+      /** Settings › People: who Barley knows by voice (`lastHeardAt` is a database timestamp). */
+      listRoomPeople?: () => Promise<{
+        success: boolean;
+        error?: string;
+        people: RoomPerson[];
+      }>;
+      /** Deletes the person and every voice named as them; `forgotten` is false when nobody was there. */
+      forgetRoomPerson?: (
+        personId: number
+      ) => Promise<{ success: boolean; forgotten?: boolean; error?: string }>;
+      /** Deletes every named voice and every person; `forgotten` is how many people. */
+      forgetAllRoomPeople?: () => Promise<{ success: boolean; forgotten?: number; error?: string }>;
       /** A room conversation's voices, by the speaker numbers the reader sees. */
       saveRoomVoices?: (
         noteId: number,

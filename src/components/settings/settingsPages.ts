@@ -7,6 +7,7 @@ import {
   ShieldCheck,
   Sparkles,
   TextCursorInput,
+  Users,
 } from "lucide-react";
 import type { ComponentType } from "react";
 import { isSettingsPageShown } from "../../helpers/dictationSetting.mjs";
@@ -16,6 +17,7 @@ export type SettingsPageId =
   | "general"
   | "shortcuts"
   | "recording"
+  | "people"
   | "dictation"
   | "models"
   | "connections"
@@ -48,6 +50,12 @@ export const SETTINGS_PAGES: SettingsPageEntry[] = [
     icon: Mic,
     title: "oats.settings.pages.recording.title",
     description: "oats.settings.pages.recording.description",
+  },
+  {
+    id: "people",
+    icon: Users,
+    title: "oats.settings.pages.people.title",
+    description: "oats.settings.pages.people.description",
   },
   {
     id: "dictation",

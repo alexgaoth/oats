@@ -3506,6 +3506,75 @@ class DatabaseManager {
   }
 
   /**
+   * The people Barley knows by voice, for Settings › People: each with how many
+   * live conversations hold a voice named as them, and when the newest of those
+   * was recorded. A person whose voices were all renamed to someone else, or
+   * whose conversations were all deleted, is not listed. Any model counts.
+   * @returns {Array<{ id: number, name: string, conversations: number, lastHeardAt: string }>}
+   */
+  listRoomPeople() {
+    try {
+      if (!this.db) throw new Error("Database not initialized");
+      return this.db
+        .prepare(
+          `SELECT p.id AS id, p.name AS name,
+                  COUNT(DISTINCT v.note_id) AS conversations,
+                  MAX(n.created_at) AS lastHeardAt
+           FROM room_people p
+           JOIN room_voices v ON v.person_id = p.id
+           JOIN notes n ON n.id = v.note_id AND n.deleted_at IS NULL
+           GROUP BY p.id
+           ORDER BY lastHeardAt DESC, p.name COLLATE NOCASE`
+        )
+        .all();
+    } catch (error) {
+      debugLogger.error("Error listing room people", { error: error.message }, "database");
+      throw error;
+    }
+  }
+
+  /**
+   * Forget a person: every voice named as them, in any conversation (deleted
+   * ones too), and the person. The voices are what identifies a person, so they
+   * are deleted, not only unlinked. Conversations keep the names they show.
+   * @param {number} personId
+   * @returns {boolean} false when there was nobody to forget
+   */
+  forgetRoomPerson(personId) {
+    try {
+      if (!this.db) throw new Error("Database not initialized");
+      const forget = this.db.transaction((id) => {
+        const voices = this.db.prepare("DELETE FROM room_voices WHERE person_id = ?").run(id);
+        const person = this.db.prepare("DELETE FROM room_people WHERE id = ?").run(id);
+        return voices.changes + person.changes > 0;
+      });
+      return forget(personId);
+    } catch (error) {
+      debugLogger.error("Error forgetting a room person", { error: error.message }, "database");
+      throw error;
+    }
+  }
+
+  /**
+   * Forget everyone: every voice a reader named, and every person. The voices
+   * nobody named stay: Barley can still ask who they are.
+   * @returns {number} how many people were forgotten
+   */
+  forgetAllRoomPeople() {
+    try {
+      if (!this.db) throw new Error("Database not initialized");
+      const forget = this.db.transaction(() => {
+        this.db.prepare("DELETE FROM room_voices WHERE person_id IS NOT NULL").run();
+        return this.db.prepare("DELETE FROM room_people").run().changes;
+      });
+      return forget();
+    } catch (error) {
+      debugLogger.error("Error forgetting room people", { error: error.message }, "database");
+      throw error;
+    }
+  }
+
+  /**
    * Each voice of a room conversation, as the reader numbers them
    * (`speaker_N`), by the model that made it. Replaces what that conversation
    * kept before for the same speakers, and keeps who a voice was named as.

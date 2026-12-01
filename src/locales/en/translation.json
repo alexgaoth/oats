@@ -1534,6 +1534,23 @@
       "endpointUrl": "Endpoint URL",
       "serverUrl": "Server URL",
       "apiKeyOptional": "API Key (optional)"
+    },
+    "people": {
+      "title": "People Barley knows",
+      "description": "Barley learns a voice when you name it in a room conversation. It keeps about 200 numbers for each person in each conversation, never audio, and only on this Mac.",
+      "heard_one": "{{count}} conversation · last heard {{date}}",
+      "heard_other": "{{count}} conversations · last heard {{date}}",
+      "forget": "Forget",
+      "forgetLabel": "Forget {{name}}",
+      "forgetTitle": "Forget {{name}}?",
+      "forgetDescription": "Barley deletes the voices it learned for {{name}} and will not know them in new conversations. This cannot be undone. Conversations keep the names they show.",
+      "forgetAll": "Forget everyone",
+      "forgetAllTitle": "Forget everyone?",
+      "forgetAllDescription_one": "Barley deletes the voices of the {{count}} person it knows and will not know them in new conversations. This cannot be undone. Conversations keep the names they show.",
+      "forgetAllDescription_other": "Barley deletes the voices of the {{count}} people it knows and will not know them in new conversations. This cannot be undone. Conversations keep the names they show.",
+      "empty": "Nobody yet. Name a voice in a room conversation, or answer “Who said this?” after one.",
+      "listFailed": "Barley could not read the people it knows. Leave this page and open it again.",
+      "forgetFailed": "Barley could not forget them. Try again."
     }
   },
   "models": {
@@ -2357,6 +2374,10 @@
         "recording": {
           "title": "Recording",
           "description": "The microphone, the language, and the question cards during a conversation."
+        },
+        "people": {
+          "title": "People",
+          "description": "Who Barley knows by voice, and forgetting them."
         },
         "dictation": {
           "title": "Dictation",
