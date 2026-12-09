@@ -720,9 +720,32 @@ export default function SettingsPage({
                       onChange={(on: boolean) => {
                         if (on && !notificationsEnabled) setNotificationsEnabled(true);
                         setNotifyMeetingDetection(on);
+                        // Take notes on a detected call records this computer's
+                        // audio too. Ask now, in Settings, rather than at the
+                        // first call: a prompt that interrupts the start costs
+                        // the opening.
+                        if (on && systemAudio.mode !== "unsupported" && !systemAudio.granted) {
+                          void systemAudio.request();
+                        }
                       }}
                     />
                   </SettingsRow>
+                  {/* Said here and not at the prompt: until it is allowed, a
+                      call is recorded from the microphone alone, and nothing
+                      else would say so. */}
+                  {notificationsEnabled &&
+                    notifyMeetingDetection &&
+                    systemAudio.mode !== "unsupported" &&
+                    !systemAudio.granted && (
+                      <div className="mt-2 flex items-center justify-between gap-3">
+                        <p className="text-xs text-muted-foreground">
+                          {t("oats.settings.systemAudio.notAllowed")}
+                        </p>
+                        <Button size="sm" variant="outline" onClick={systemAudio.openSettings}>
+                          {t("oats.settings.systemAudio.allow")}
+                        </Button>
+                      </div>
+                    )}
                 </SettingsPanelRow>
               </SettingsPanel>
             </div>

@@ -138,7 +138,9 @@ class MeetingDetectionEngine {
       const detection = this.activeDetections.get(detectionId);
 
       if (action === "start" && detection) {
-        await this._startConversation("detected");
+        // Another app holds the microphone: this is a call, so the recording
+        // takes the call route and hears this computer's audio too.
+        await this._startConversation("detected", { mode: "online" });
         this.audioActivityDetector.resetPrompt();
       } else if (action === "dismiss") {
         if (detection) {
@@ -175,13 +177,16 @@ class MeetingDetectionEngine {
    * same toggle as the conversation hotkey, the tray and the oat, and do
    * nothing when a conversation is already running (a toggle would stop it).
    * The recording itself suppresses further prompts (`setUserRecording`).
+   *
+   * The prompt passes `{ mode: "online" }` (a call: microphone plus this
+   * computer's audio); the hotkey passes nothing, so it records the room.
    */
-  async _startConversation(trigger) {
+  async _startConversation(trigger, request = null) {
     if (this.windowManager.isConversationRecording?.()) {
       debugLogger.info("Conversation already recording; nothing to start", { trigger }, "meeting");
       return;
     }
-    await this.windowManager.sendToggleConversation();
+    await this.windowManager.sendToggleConversation(request);
   }
 
   handleNotificationTimeout() {

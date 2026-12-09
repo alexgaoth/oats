@@ -2436,6 +2436,10 @@
         "searchHint": "打开 Barley 并准备好搜索框。"
       },
       "microphoneDescription": "Barley 用于对话和听写的麦克风。",
+      "systemAudio": {
+        "notAllowed": "Barley 尚未获准听取这台电脑的声音，因此录音只使用麦克风。",
+        "allow": "允许访问"
+      },
       "fieldBackdrop": {
         "label": "田野背景",
         "description": "让 Barley 的外观更轻松惬意。"

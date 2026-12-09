@@ -14,6 +14,8 @@ function speakerLabelKind(seg) {
   if (name && !seg.speakerIsPlaceholder) return { kind: "name", name };
   const numbered = /^speaker_(\d+)$/.exec(String(seg.speaker ?? ""));
   const n = numbered ? Number(numbered[1]) : null;
+  // The call route numbers from speaker_0 (speakerTurns.mjs says why).
+  if (n != null && seg.source === "system") return { kind: "number", n: n + 1 };
   if (n) return { kind: "number", n };
   if (seg.speaker === "room") return null;
   return { kind: seg.source === "mic" ? "you" : "room" };

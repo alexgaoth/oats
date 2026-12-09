@@ -543,14 +543,17 @@ class WindowManager {
    * with nothing on screen at all — the tray mark is the only feedback, so
    * pressing the key never interrupts the room.
    */
-  async sendToggleConversation() {
+  async sendToggleConversation(request = null) {
     if (this.hotkeyManager?.isInListeningMode?.()) return;
     await this.createControlPanelWindow({ silent: true });
     const win = this.controlPanelWindow;
     if (!win || win.isDestroyed()) return;
+    // `request.mode` says which route a start takes. Only the detected-call
+    // prompt sends one ("online"); every other entry point sends nothing and
+    // the conversation is the room (`helpers/conversationRoute.mjs`).
     const send = () => {
       if (win.isDestroyed()) return;
-      win.webContents.send("toggle-conversation");
+      win.webContents.send("toggle-conversation", request);
     };
     if (win.webContents.isLoading()) {
       win.webContents.once("did-finish-load", send);

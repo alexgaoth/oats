@@ -645,7 +645,11 @@ declare global {
       ) => () => void;
       onToggleDictation: (callback: () => void) => () => void;
       onToggleVoiceAgent?: (callback: () => void) => () => void;
-      onToggleConversation?: (callback: () => void) => () => void;
+      /** `request.mode` is "online" only from the detected-call prompt; a
+       *  toggle with no request records the room. */
+      onToggleConversation?: (
+        callback: (request: { mode?: "online" | "in_room" } | null) => void
+      ) => () => void;
       // Whether a conversation is being recorded, reported by the workspace and
       // listened for by the tray and the floating oat.
       reportConversationState?: (state: { recording: boolean; startedAt: number | null }) => void;
@@ -1839,6 +1843,8 @@ declare global {
       onMeetingDiarizationComplete?: (
         callback: (data: {
           sessionId?: string;
+          noteId?: number | null;
+          recount?: Array<{ timestamp: number; text: string; speaker: string }>;
           segments: Array<{
             id: string;
             text: string;

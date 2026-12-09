@@ -95,12 +95,15 @@ export function QuestionCardSettings() {
   const setEnabled = useSettingsStore((state) => state.setConversationAideEnabled);
   const inRoom = useSettingsStore((state) => state.conversationAideInRoomEnabled);
   const setInRoom = useSettingsStore((state) => state.setConversationAideInRoomEnabled);
-  // Every recording is in the room, so the cards show only when both are on.
-  // One switch drives both; two toggles for one effect read as two features.
+  const setOnline = useSettingsStore((state) => state.setConversationAideOnlineEnabled);
+  // A recording is in the room, or on the call route when it was started from
+  // the detected-call prompt. One switch drives all three; two toggles for one effect read
+  // as two features.
   const on = enabled && inRoom;
   const setOn = (value: boolean) => {
     setEnabled(value);
     setInRoom(value);
+    setOnline(value);
   };
   const model = useSettingsStore((state) => state.conversationAideModel);
   const searchUrl = useSettingsStore((state) => state.conversationAideSearchBaseUrl);

@@ -2441,6 +2441,10 @@
         "searchHint": "検索欄を開いた状態で Barley を表示します。"
       },
       "microphoneDescription": "Barley が会話と音声入力に使うマイク。",
+      "systemAudio": {
+        "notAllowed": "Barley はまだこのコンピュータの音声を聞く許可がないため、録音はマイクのみになります。",
+        "allow": "アクセスを許可"
+      },
       "fieldBackdrop": {
         "label": "フィールド背景",
         "description": "Barley を、よりゆったりとした見た目にします。"

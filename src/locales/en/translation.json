@@ -2441,6 +2441,10 @@
         "searchHint": "Opens Barley with the search field ready."
       },
       "microphoneDescription": "The microphone Barley uses for conversations and dictation.",
+      "systemAudio": {
+        "notAllowed": "Barley is not allowed to hear this computer's audio yet, so recordings use the microphone only.",
+        "allow": "Allow access"
+      },
       "fieldBackdrop": {
         "label": "Field backdrop",
         "description": "A more relaxed look for Barley."

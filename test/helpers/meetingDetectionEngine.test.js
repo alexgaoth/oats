@@ -9,7 +9,7 @@ const MeetingDetectionEngine = require("../../src/helpers/meetingDetectionEngine
 // instead — start the conversation through the one toggle.
 
 function fakes({ recording = false } = {}) {
-  const calls = { toggles: 0, notes: 0, prompts: 0 };
+  const calls = { toggles: 0, notes: 0, prompts: 0, requests: [] };
   const process = Object.assign(new EventEmitter(), { start() {}, stop() {} });
   const audio = Object.assign(new EventEmitter(), {
     started: 0,
@@ -27,8 +27,9 @@ function fakes({ recording = false } = {}) {
   const windowManager = {
     notificationPrefs: { notificationsEnabled: true, notifyMeetingDetection: true },
     isConversationRecording: () => recording,
-    async sendToggleConversation() {
+    async sendToggleConversation(request = null) {
       calls.toggles += 1;
+      calls.requests.push(request);
     },
     showMeetingNotification() {
       calls.prompts += 1;
@@ -82,4 +83,18 @@ test("nothing is toggled while a conversation is already recording — that woul
   engine._handleDetection("audio", "sustained-audio", {});
   await engine.handleNotificationResponse("audio:sustained-audio", "start");
   assert.equal(calls.toggles, 0);
+});
+
+test("Take notes on a detected call asks for the call route", async () => {
+  const { engine, calls } = fakes();
+  engine.setPreferences({ audioDetection: true });
+  engine._handleDetection("audio", "sustained-audio", {});
+  await engine.handleNotificationResponse("audio:sustained-audio", "start");
+  assert.deepEqual(calls.requests, [{ mode: "online" }]);
+});
+
+test("the meeting hotkey asks for nothing, so it records the room", async () => {
+  const { engine, calls } = fakes();
+  await engine.startManualMeeting();
+  assert.deepEqual(calls.requests, [null]);
 });
