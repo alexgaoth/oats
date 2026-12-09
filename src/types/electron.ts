@@ -1839,6 +1839,8 @@ declare global {
       onMeetingDiarizationComplete?: (
         callback: (data: {
           sessionId?: string;
+          noteId?: number | null;
+          recount?: Array<{ timestamp: number; text: string; speaker: string }>;
           segments: Array<{
             id: string;
             text: string;

@@ -54,6 +54,7 @@ import { TopicVectorFeeder } from "../helpers/topicVectors.mjs";
 import { buildSuggestions } from "../helpers/conversationSuggestions";
 import { addMoment, parseMoments } from "../helpers/conversationMoments.mjs";
 import { assignSpeakers, speakerNumber } from "../helpers/speakerTurns.mjs";
+import { applyCallRecount } from "../helpers/callSpeakers.mjs";
 import { TranscriptLag } from "../helpers/transcriptLag.mjs";
 import { SegmentActivityState } from "../helpers/segmentActivity.mjs";
 import { makeSentenceRecords } from "../helpers/sentenceSplit.mjs";
@@ -1352,6 +1353,24 @@ function assignProvisionalSpeaker(segment: TranscriptSegment): TranscriptSegment
     });
   }
 
+  // Somebody new is the live identifier's call, made from a whole turn of
+  // their voice (liveSpeakerIdentifier.js). A line it said nothing about is
+  // most often a short reply ("Right, right.") after a pause, so it stays
+  // with the last voice heard on the call; minting here gave a two-person
+  // call a seventh speaker. The identifier can still move it.
+  const lastSystemSpeaker = [...segmentsRefValue]
+    .reverse()
+    .find((candidate) => candidate.source === "system" && candidate.speaker);
+  if (lastSystemSpeaker?.speaker) {
+    return normalizeTranscriptSegment({
+      ...segment,
+      speaker: lastSystemSpeaker.speaker,
+      speakerName: lastSystemSpeaker.speakerName,
+      speakerIsPlaceholder: lastSystemSpeaker.speakerIsPlaceholder ?? true,
+      speakerStatus: "provisional",
+    });
+  }
+
   const speakerId = mintPlaceholderSpeakerId();
 
   return normalizeTranscriptSegment({
@@ -1565,6 +1584,51 @@ export async function applyConversationSpeakers(
     segmentsRefValue = next;
     useMeetingRecordingStore.setState({ segments: next });
     // Recording again: the checkpoint will write it. Stopped: nothing else will.
+    if (state.isRecording) return;
+  }
+  await window.electronAPI?.updateNote?.(noteId, {
+    transcript: serializeTranscriptSegments(next),
+  });
+}
+
+/** What main sends once a call's audio has been heard whole. */
+export interface CallRecountPayload {
+  sessionId?: string;
+  noteId?: number | null;
+  recount?: Array<{ timestamp: number; text: string; speaker: string }>;
+}
+
+/**
+ * Put the call's recount onto its transcript: every line from this computer's
+ * audio on the voice the whole call puts it on, not the guess made live from
+ * a clip (helpers/callSpeakers.mjs). Applied as `applyConversationSpeakers`
+ * applies a room's: to the live segments while they are still this note's,
+ * otherwise to the stored note.
+ */
+export async function applyCallSpeakers(payload: CallRecountPayload): Promise<void> {
+  const { noteId, recount } = payload ?? {};
+  if (!noteId || !Array.isArray(recount) || !recount.length) return;
+  const state = useMeetingRecordingStore.getState();
+  const live = state.recordingNoteId === noteId && state.segments.length > 0;
+  let segments: TranscriptSegment[] = live ? state.segments : [];
+  if (!live) {
+    const note = await window.electronAPI?.getNote?.(noteId);
+    try {
+      const parsed = note?.transcript ? JSON.parse(note.transcript) : [];
+      segments = Array.isArray(parsed) ? parsed : [];
+    } catch {
+      segments = [];
+    }
+  }
+  const { segments: next, changed } = applyCallRecount(segments, recount) as {
+    segments: TranscriptSegment[];
+    changed: number;
+  };
+  logger.info("Call recount applied", { noteId, lines: recount.length, changed }, "meeting");
+  if (next === segments) return;
+  if (live) {
+    segmentsRefValue = next;
+    useMeetingRecordingStore.setState({ segments: next });
     if (state.isRecording) return;
   }
   await window.electronAPI?.updateNote?.(noteId, {

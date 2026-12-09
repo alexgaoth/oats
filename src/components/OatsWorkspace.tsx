@@ -74,6 +74,7 @@ import {
   getConversationTopicSnapshot,
   cutRecordTopics,
   markMoment,
+  applyCallSpeakers,
   applyConversationSpeakers,
   sittingLoudness,
 } from "../stores/meetingRecordingStore";
@@ -3844,6 +3845,15 @@ export default function OatsWorkspace() {
   useEffect(() => {
     const cleanup = window.electronAPI?.onConversationSpeakers?.(
       (payload) => void applyConversationSpeakers(payload)
+    );
+    return () => cleanup?.();
+  }, []);
+
+  // The same, for a call: the voices on the other side, recounted over the
+  // whole of this computer's audio once it has been heard.
+  useEffect(() => {
+    const cleanup = window.electronAPI?.onMeetingDiarizationComplete?.(
+      (payload) => void applyCallSpeakers(payload)
     );
     return () => cleanup?.();
   }, []);

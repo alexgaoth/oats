@@ -8771,6 +8771,8 @@ class IPCHandlers {
         const isEpochMs = startMs > 1e9;
         const normalized = transcriptSegments.map((seg) => ({
           ...seg,
+          // The line's own time, so the renderer can find it again.
+          at: seg.timestamp,
           timestamp:
             seg.timestamp != null
               ? isEpochMs
@@ -8886,7 +8888,18 @@ class IPCHandlers {
           }
         }
 
-        send({ segments: enrichedSegments, speakerEmbeddings: speakerEmbeddingsMap });
+        // Each line from this computer's audio, with the voice the whole call
+        // puts it on: the renderer replaces the live guesses with it
+        // (applyCallRecount, helpers/callSpeakers.mjs).
+        const recount = enrichedSegments
+          .filter((seg) => seg.source === "system" && seg.speaker && Number.isFinite(seg.at))
+          .map((seg) => ({ timestamp: seg.at, text: seg.text, speaker: seg.speaker }));
+        send({
+          noteId,
+          recount,
+          segments: enrichedSegments,
+          speakerEmbeddings: speakerEmbeddingsMap,
+        });
       } catch (err) {
         debugLogger.warn("Background diarization failed", { error: err.message });
         send({ segments: [] });
