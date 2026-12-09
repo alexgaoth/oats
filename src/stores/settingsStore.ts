@@ -648,10 +648,6 @@ export interface SettingsState
   topicProposalGreyEnabled: boolean;
   conversationAideOnlineEnabled: boolean;
   conversationAideInRoomEnabled: boolean;
-  /** Record what this computer plays (the other side of a call) with the
-   *  microphone. Off, a conversation is the room alone, through the room's
-   *  pipeline; on, it takes the call route (`recordingMode: "online"`). */
-  conversationSystemAudio: boolean;
   conversationAideModel: string;
   conversationAideConfidence: number;
   conversationAideSilenceSeconds: number;
@@ -744,7 +740,6 @@ export interface SettingsState
   setTopicProposalGreyEnabled: (value: boolean) => void;
   setConversationAideOnlineEnabled: (value: boolean) => void;
   setConversationAideInRoomEnabled: (value: boolean) => void;
-  setConversationSystemAudio: (value: boolean) => void;
   setConversationAideModel: (value: string) => void;
   setConversationAideConfidence: (value: number) => void;
   setConversationAideSilenceSeconds: (value: number) => void;
@@ -1472,7 +1467,6 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   topicProposalGreyEnabled: readBoolean("topicProposalGreyEnabled", false),
   conversationAideOnlineEnabled: readBoolean("conversationAideOnlineEnabled", true),
   conversationAideInRoomEnabled: readBoolean("conversationAideInRoomEnabled", true),
-  conversationSystemAudio: readBoolean("conversationSystemAudio", false),
   conversationAideModel: readString("conversationAideModel", "qwen2.5-1.5b-instruct-q5_k_m"),
   conversationAideConfidence: Number(readString("conversationAideConfidence", "0.75")),
   conversationAideSilenceSeconds: Number(readString("conversationAideSilenceSeconds", "8")),
@@ -1581,7 +1575,6 @@ export const useSettingsStore = create<SettingsState>()((set, get) => ({
   setTopicProposalGreyEnabled: createBooleanSetter("topicProposalGreyEnabled"),
   setConversationAideOnlineEnabled: createBooleanSetter("conversationAideOnlineEnabled"),
   setConversationAideInRoomEnabled: createBooleanSetter("conversationAideInRoomEnabled"),
-  setConversationSystemAudio: createBooleanSetter("conversationSystemAudio"),
   setConversationAideModel: createStringSetter("conversationAideModel"),
   setConversationAideConfidence: createNumberSetter("conversationAideConfidence"),
   setConversationAideSilenceSeconds: createNumberSetter("conversationAideSilenceSeconds"),

@@ -2442,8 +2442,6 @@
       },
       "microphoneDescription": "El micrófono que usa Barley para conversaciones y dictado.",
       "systemAudio": {
-        "label": "Incluir el audio de este ordenador",
-        "description": "Graba lo que suena en tus altavoces o auriculares junto con el micrófono, como la otra parte de una llamada.",
         "notAllowed": "Barley aún no tiene permiso para oír el audio de este ordenador, así que las grabaciones usan solo el micrófono.",
         "allow": "Permitir acceso"
       },

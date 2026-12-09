@@ -2437,8 +2437,6 @@
       },
       "microphoneDescription": "Barley 用於對話與聽寫的麥克風。",
       "systemAudio": {
-        "label": "包含這台電腦的聲音",
-        "description": "除了麥克風，也錄下喇叭或耳機中播放的聲音，例如通話中對方的聲音。",
         "notAllowed": "Barley 尚未獲准聽取這台電腦的聲音，因此錄音只使用麥克風。",
         "allow": "允許存取"
       },

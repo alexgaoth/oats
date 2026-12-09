@@ -94,6 +94,7 @@ import TopicGraph from "./notes/TopicGraph";
 import TopicLanes, { type LaneQuestion, type Lanes } from "./conversation/TopicLanes";
 import { flowCaption, flowViewOptions } from "./conversation/flowText";
 import { questionTopics, topicLanes } from "../helpers/topicLanes.mjs";
+import { conversationRoute } from "../helpers/conversationRoute.mjs";
 import GlobalConversations from "./global/GlobalConversations";
 import {
   ConversationLibrary,
@@ -538,6 +539,13 @@ function useElapsed(startedAt: number | null): number {
   return startedAt === null ? 0 : Math.max(0, now - startedAt);
 }
 
+/** What the conversation toggle carried: a mode only from the detected-call
+ *  prompt. */
+type ConversationRequest = { mode?: "online" | "in_room" } | null;
+/** How a recording starts: the room, or a call whose count nobody gave. */
+type ConversationRoute =
+  { mode: "in_room" } | { mode: "online"; expectedCount: number; speakerCountKnown: false };
+
 function ConversationSurface() {
   const recording = useMeetingRecordingStore((s) => s.isRecording);
   // Where the field mode backdrop keeps clear of (field/fieldColumns.ts).
@@ -733,17 +741,7 @@ function ConversationSurface() {
     // an immediate no-op rather than a second intelligence run.
   }, [recording, transcribing, recordingNoteId, transcript, t]);
 
-  // The room alone, or the room and what this computer plays (the other side
-  // of a call). Read on the press, so a change in Settings applies to the next
-  // recording, never to one already running.
-  const conversationRecordingMode = () =>
-    useSettingsStore.getState().conversationSystemAudio
-      ? // A call has no invite here to say how many are on it, so the voices
-        // on the other side are told apart up to the most Barley can follow.
-        { mode: "online" as const, expectedCount: MAX_SPEAKER_COUNT, speakerCountKnown: false }
-      : { mode: "in_room" as const };
-
-  const startFresh = async () => {
+  const startFresh = async (route: ConversationRoute) => {
     setStarting(true);
     startingRef.current = true;
     setContinuingFrom(null);
@@ -756,7 +754,7 @@ function ConversationSurface() {
         noteId: result.note.id,
         noteTitle: result.note.title,
         folderId: null,
-        ...conversationRecordingMode(),
+        ...route,
       });
     } finally {
       setStarting(false);
@@ -766,7 +764,7 @@ function ConversationSurface() {
 
   // Appends to the previous conversation: the same note keeps recording, so the
   // transcript, the topics, and the summary stay one thing.
-  const resume = async (note: NoteItem) => {
+  const resume = async (note: NoteItem, route: ConversationRoute) => {
     setStarting(true);
     startingRef.current = true;
     setNothingHeard(false);
@@ -776,7 +774,7 @@ function ConversationSurface() {
         noteId: note.id,
         noteTitle: note.title,
         folderId: note.folder_id ?? null,
-        ...conversationRecordingMode(),
+        ...route,
         seedSegments: parseSegments(note.transcript),
         seedMoments: note.conversation_marks,
         seedLoudness: note.conversation_loudness ?? null,
@@ -792,7 +790,10 @@ function ConversationSurface() {
   // the ones worth catching — so a recent conversation is resumed silently and
   // the interface simply says that it did. A merged note can be split later; a
   // lost opening cannot be recovered.
-  const begin = async () => {
+  // The room, unless the detected-call prompt asked for the call route
+  // (`helpers/conversationRoute.mjs`). Record passes nothing.
+  const begin = async (request: ConversationRequest = null) => {
+    const route = conversationRoute(request, MAX_SPEAKER_COUNT) as ConversationRoute;
     // Re-checked on the press, not just on mount: a microphone can be plugged in
     // while this window sits open, and a stale "no microphone" that refuses to
     // record would be worse than the problem it reports.
@@ -801,11 +802,11 @@ function ConversationSurface() {
     const recent = findResumableConversation(notes);
     if (recent) {
       setContinuingFrom(recent.title || t("oats.untitled"));
-      await resume(recent);
+      await resume(recent, route);
       return;
     }
     setContinuingFrom(null);
-    await startFresh();
+    await startFresh(route);
   };
 
   // `begin` closes over the notes list, so it is held in a ref: the IPC
@@ -873,11 +874,14 @@ function ConversationSurface() {
   // The global hotkey lands here. The window may be hidden, unfocused, or on
   // another workspace; nothing about this path surfaces it.
   useEffect(() => {
-    const cleanup = window.electronAPI?.onToggleConversation?.(() => {
+    const cleanup = window.electronAPI?.onToggleConversation?.((request) => {
       if (useMeetingRecordingStore.getState().isRecording) {
+        // A request to start a call is never a stop: the prompt that sends
+        // one can land just after a recording began.
+        if (request?.mode) return;
         void stopRecording();
       } else if (!startingRef.current) {
-        void beginRef.current();
+        void beginRef.current(request);
       }
     });
     return () => cleanup?.();
@@ -1033,8 +1037,14 @@ function ConversationSurface() {
                     className="ml-auto text-[13px]"
                     onClick={() => {
                       void (async () => {
+                        // A new conversation on the same route: a call stays a call.
+                        const { recordingMode } = useMeetingRecordingStore.getState();
+                        const route = conversationRoute(
+                          { mode: recordingMode },
+                          MAX_SPEAKER_COUNT
+                        ) as ConversationRoute;
                         await stopRecording();
-                        await startFresh();
+                        await startFresh(route);
                       })();
                     }}
                   >
@@ -1258,7 +1268,7 @@ function ConversationSurface() {
                   </p>
                   <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
                     <Button
-                      onClick={begin}
+                      onClick={() => void begin()}
                       disabled={starting || preflight.blocking}
                       aria-label={t("oats.conversation.record")}
                     >

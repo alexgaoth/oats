@@ -96,8 +96,8 @@ export function QuestionCardSettings() {
   const inRoom = useSettingsStore((state) => state.conversationAideInRoomEnabled);
   const setInRoom = useSettingsStore((state) => state.setConversationAideInRoomEnabled);
   const setOnline = useSettingsStore((state) => state.setConversationAideOnlineEnabled);
-  // A recording is in the room, or on the call route when this computer's audio
-  // is included. One switch drives all three; two toggles for one effect read
+  // A recording is in the room, or on the call route when it was started from
+  // the detected-call prompt. One switch drives all three; two toggles for one effect read
   // as two features.
   const on = enabled && inRoom;
   const setOn = (value: boolean) => {

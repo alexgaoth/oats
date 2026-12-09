@@ -2442,8 +2442,6 @@
       },
       "microphoneDescription": "The microphone Barley uses for conversations and dictation.",
       "systemAudio": {
-        "label": "Include this computer's audio",
-        "description": "Records what plays through your speakers or headphones along with the microphone, such as the other side of a call.",
         "notAllowed": "Barley is not allowed to hear this computer's audio yet, so recordings use the microphone only.",
         "allow": "Allow access"
       },

@@ -73,7 +73,10 @@ contextBridge.exposeInMainWorld("electronAPI", {
   getWindowVisibility: () => ipcRenderer.invoke("get-window-visibility"),
   onToggleDictation: registerListener("toggle-dictation", (callback) => () => callback()),
   onToggleVoiceAgent: registerListener("toggle-voice-agent", (callback) => () => callback()),
-  onToggleConversation: registerListener("toggle-conversation", (callback) => () => callback()),
+  onToggleConversation: registerListener(
+    "toggle-conversation",
+    (callback) => (_event, request) => callback(request ?? null)
+  ),
   // A conversation can be started from anywhere and recorded with nothing on
   // screen, so the state has to reach the two things that are always there: the
   // tray and the floating oat. The workspace reports it; they listen for it.

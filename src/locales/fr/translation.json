@@ -2442,8 +2442,6 @@
       },
       "microphoneDescription": "Le micro que Barley utilise pour les conversations et la dictée.",
       "systemAudio": {
-        "label": "Inclure le son de cet ordinateur",
-        "description": "Enregistre ce qui passe dans vos haut-parleurs ou votre casque en plus du micro, comme l'autre côté d'un appel.",
         "notAllowed": "Barley n'est pas encore autorisé à entendre le son de cet ordinateur : les enregistrements n'utilisent que le micro.",
         "allow": "Autoriser l'accès"
       },
